@@ -79,16 +79,12 @@
   .watch .step-pill{background:var(--sage);color:var(--ink)}
   .watch h2{font-size:clamp(30px,4vw,44px);margin:14px 0 24px;color:#fff}
   .frame{max-width:960px;margin:0 auto;border-radius:12px;overflow:hidden}
-  /* main video: rotating type ring + logo/play core */
-  .badge{position:absolute;left:21%;top:66%;z-index:2;width:clamp(104px,17vw,156px);aspect-ratio:1;transform:translate(-50%,-50%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  /* main video: centred logo + play disc */
+  .badge{position:absolute;left:50%;top:50%;z-index:2;width:clamp(76px,11vw,104px);aspect-ratio:1;transform:translate(-50%,-50%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
   .media:hover .badge{transform:translate(-50%,-50%) scale(1.07)}
-  .badge .ring{position:absolute;inset:0;width:100%;height:100%;animation:spin 18s linear infinite;filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
-  .media:hover .badge .ring{animation-duration:7s}
-  .badge text{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.18em;fill:var(--card-2)}
-  .badge .core{position:absolute;inset:27%;border-radius:50%;background:var(--sage);display:flex;align-items:center;justify-content:center;gap:5%;box-shadow:0 14px 34px -10px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.4)}
-  .badge .core img{height:46%;width:auto}
+  .badge .core{position:absolute;inset:0;border-radius:50%;background:var(--sage);display:flex;align-items:center;justify-content:center;gap:7%;box-shadow:0 16px 40px -12px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.4)}
+  .badge .core img{height:40%;width:auto}
   .badge .core .tri{width:26%;height:26%;fill:var(--ink)}
-  @keyframes spin{to{transform:rotate(360deg)}}
 
   /* intro cards: name set on the thumbnail */
   .media .title{position:absolute;left:0;right:0;top:56%;z-index:1;display:flex;justify-content:center;pointer-events:none;font-family:var(--display);font-size:clamp(38px,5.4vw,60px);line-height:1;color:#fff;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.55)}
@@ -153,7 +149,7 @@
   /* reveal */
   .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
   .reveal.in{opacity:1;transform:none}
-  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.chev svg,.strip .track,.badge .ring{animation:none}}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.chev svg,.strip .track{animation:none}}
 
   @media (max-width:640px){
     .hero{padding-top:24px;padding-bottom:72px}
@@ -186,12 +182,6 @@
         <button class="media hero-media" data-wistia-id="qj8gjh963c" aria-label="Play: Watch before your call">
           <img src="/thank-you-confirmation/assets/thumb-main-lorenzo.jpg" alt="Lorenzo" fetchpriority="high">
           <span class="badge" aria-hidden="true">
-            <svg class="ring" viewBox="0 0 200 200">
-              <defs><path id="ringPath" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
-              <circle cx="100" cy="100" r="95" fill="none" stroke="rgba(207,215,199,.35)" stroke-width="1"/>
-              <circle cx="100" cy="100" r="61" fill="none" stroke="rgba(207,215,199,.35)" stroke-width="1" stroke-dasharray="2 5"/>
-              <text><textPath href="#ringPath" textLength="480">WATCH BEFORE YOUR CALL ✦ DROPPABLE STUDIO ✦</textPath></text>
-            </svg>
             <span class="core">
               <img src="/thank-you-confirmation/assets/logo-blue.png" alt="">
               <svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>
