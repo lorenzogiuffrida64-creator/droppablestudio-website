@@ -82,9 +82,11 @@
   /* main video: centred logo + play disc */
   .badge{position:absolute;left:50%;top:50%;z-index:2;width:clamp(76px,11vw,104px);aspect-ratio:1;transform:translate(-50%,-50%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
   .media:hover .badge{transform:translate(-50%,-50%) scale(1.07)}
-  .badge .core{position:absolute;inset:0;border-radius:50%;background:var(--sage);display:flex;align-items:center;justify-content:center;gap:7%;box-shadow:0 16px 40px -12px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.4)}
+  .badge .core{position:absolute;inset:0;border-radius:50%;background:rgba(207,215,199,.18);-webkit-backdrop-filter:blur(2px) saturate(1.15);backdrop-filter:blur(2px) saturate(1.15);display:flex;align-items:center;justify-content:center;gap:7%;box-shadow:0 16px 40px -14px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(234,240,227,.7);transition:background .25s ease}
+  .media:hover .badge .core{background:rgba(207,215,199,.3)}
   .badge .core img{height:40%;width:auto}
-  .badge .core .tri{width:26%;height:26%;fill:var(--ink)}
+  .badge .core img{filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+  .badge .core .tri{width:26%;height:26%;fill:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
 
   /* intro cards: name set on the thumbnail */
   .media .title{position:absolute;left:0;right:0;top:56%;z-index:1;display:flex;justify-content:center;pointer-events:none;font-family:var(--display);font-size:clamp(38px,5.4vw,60px);line-height:1;color:#fff;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.55)}
@@ -183,7 +185,7 @@
           <img src="/thank-you-confirmation/assets/thumb-main-lorenzo.jpg" alt="Lorenzo" fetchpriority="high">
           <span class="badge" aria-hidden="true">
             <span class="core">
-              <img src="/thank-you-confirmation/assets/logo-blue.png" alt="">
+              <img src="/thank-you-confirmation/assets/logo-sage.png" alt="">
               <svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>
             </span>
           </span>
