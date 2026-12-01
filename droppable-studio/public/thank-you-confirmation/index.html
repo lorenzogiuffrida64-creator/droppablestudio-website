@@ -91,6 +91,10 @@
   /* intro cards: name set on the thumbnail */
   .media .title{position:absolute;left:0;right:0;top:56%;z-index:1;display:flex;justify-content:center;pointer-events:none;font-family:var(--display);font-size:clamp(38px,5.4vw,60px);line-height:1;color:#fff;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.55)}
   .media .title em{font-style:italic;margin-left:.22em}
+  .media .title{isolation:isolate}
+  .media .title .txt{position:relative;z-index:1}
+  .media .title .badge{z-index:0;width:clamp(70px,8vw,92px)}
+  .wide .media .badge{width:clamp(76px,10vw,104px)}
   .media.titled::after{background:linear-gradient(180deg,rgba(20,33,49,0) 35%,rgba(20,33,49,.55) 70%,rgba(20,33,49,.35) 100%)}
   .watch .meta{margin-top:14px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
 
@@ -100,12 +104,9 @@
   .vcard{display:flex;flex-direction:column}
   .vcard .media{border-radius:12px}
   .media{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:var(--night);cursor:pointer;overflow:hidden}
-  .media img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
-  .media:hover img{transform:scale(1.03)}
+  .media > img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+  .media:hover > img{transform:scale(1.03)}
   .media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,33,49,0) 55%,rgba(20,33,49,.55) 100%);pointer-events:none}
-  .media .play{position:absolute;left:14px;bottom:14px;z-index:1;width:50px;height:50px;border-radius:50%;background:var(--sage);display:grid;place-items:center;box-shadow:0 12px 28px -10px rgba(0,0,0,.6);transition:transform .2s ease}
-  .media:hover .play{transform:scale(1.08)}
-  .media .play svg{margin-left:3px}
   .media .dur{position:absolute;right:12px;bottom:12px;z-index:1;background:rgba(20,33,49,.8);color:var(--card-2);border-radius:5px;padding:3px 8px;font-family:var(--mono);font-size:11px;font-weight:600}
   .media.playing{cursor:default;background:#000}
   .media.playing::after{display:none}
@@ -210,16 +211,14 @@
         <article class="vcard reveal">
           <button class="media titled" data-wistia-id="9k22ddfti9" aria-label="Play: Meet Lorenzo">
             <img src="/thank-you-confirmation/assets/thumb-9k22ddfti9.jpg" alt="" loading="lazy">
-            <span class="title">Meet <em>Lorenzo</em></span>
-            <span class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="#1b2c40"><path d="M7 4v16l13-8z"/></svg></span>
+            <span class="title"><span class="txt">Meet <em>Lorenzo</em></span><span class="badge" aria-hidden="true"><span class="core"><img src="/thank-you-confirmation/assets/logo-sage.png" alt=""><svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span></span>
             <span class="dur">1:39</span>
           </button>
         </article>
         <article class="vcard reveal">
           <button class="media titled" data-wistia-id="1dfh83p71o" aria-label="Play: Meet Matteo">
             <img src="/thank-you-confirmation/assets/thumb-meet-matteo.jpg" alt="" loading="lazy">
-            <span class="title">Meet <em>Matteo</em></span>
-            <span class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="#1b2c40"><path d="M7 4v16l13-8z"/></svg></span>
+            <span class="title"><span class="txt">Meet <em>Matteo</em></span><span class="badge" aria-hidden="true"><span class="core"><img src="/thank-you-confirmation/assets/logo-sage.png" alt=""><svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span></span>
             <span class="dur">1:54</span>
           </button>
         </article>
@@ -239,7 +238,7 @@
         <article class="vcard reveal">
           <button class="media" data-wistia-id="bnjh8og319" aria-label="Play: Lorenzo on client work">
             <img src="/thank-you-confirmation/assets/thumb-bnjh8og319.jpg" alt="" loading="lazy">
-            <span class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="#1b2c40"><path d="M7 4v16l13-8z"/></svg></span>
+            <span class="badge" aria-hidden="true"><span class="core"><img src="/thank-you-confirmation/assets/logo-sage.png" alt=""><svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span>
             <span class="dur">3:15</span>
           </button>
           <div class="body">
