@@ -91,9 +91,8 @@
   /* intro cards: name set on the thumbnail */
   .media .title{position:absolute;left:0;right:0;top:56%;z-index:1;display:flex;justify-content:center;pointer-events:none;font-family:var(--display);font-size:clamp(38px,5.4vw,60px);line-height:1;color:#fff;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.55)}
   .media .title em{font-style:italic;margin-left:.22em}
-  .media .title{isolation:isolate}
-  .media .title .txt{position:relative;z-index:1}
-  .media .title .badge{z-index:0;width:clamp(70px,8vw,92px)}
+  .media .title{z-index:3}
+  .media.titled .badge{width:clamp(44px,4.6vw,54px)}
   .wide .media .badge{width:clamp(76px,10vw,104px)}
   .media.titled::after{background:linear-gradient(180deg,rgba(20,33,49,0) 35%,rgba(20,33,49,.55) 70%,rgba(20,33,49,.35) 100%)}
   .watch .meta{margin-top:14px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
@@ -211,14 +210,16 @@
         <article class="vcard reveal">
           <button class="media titled" data-wistia-id="9k22ddfti9" aria-label="Play: Meet Lorenzo">
             <img src="/thank-you-confirmation/assets/thumb-9k22ddfti9.jpg" alt="" loading="lazy">
-            <span class="title"><span class="txt">Meet <em>Lorenzo</em></span><span class="badge" aria-hidden="true"><span class="core"><img src="/thank-you-confirmation/assets/logo-sage.png" alt=""><svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span></span>
+            <span class="badge" aria-hidden="true"><span class="core"><img src="/thank-you-confirmation/assets/logo-sage.png" alt=""><svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span>
+            <span class="title">Meet <em>Lorenzo</em></span>
             <span class="dur">1:39</span>
           </button>
         </article>
         <article class="vcard reveal">
           <button class="media titled" data-wistia-id="1dfh83p71o" aria-label="Play: Meet Matteo">
             <img src="/thank-you-confirmation/assets/thumb-meet-matteo.jpg" alt="" loading="lazy">
-            <span class="title"><span class="txt">Meet <em>Matteo</em></span><span class="badge" aria-hidden="true"><span class="core"><img src="/thank-you-confirmation/assets/logo-sage.png" alt=""><svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span></span>
+            <span class="badge" aria-hidden="true"><span class="core"><img src="/thank-you-confirmation/assets/logo-sage.png" alt=""><svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span>
+            <span class="title">Meet <em>Matteo</em></span>
             <span class="dur">1:54</span>
           </button>
         </article>
