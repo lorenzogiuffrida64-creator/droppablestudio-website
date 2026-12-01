@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Call Is Confirmed — Droppable Studio</title>
+<meta name="description" content="Watch these before your strategy call with Droppable Studio.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#142131">
+<link rel="icon" href="/thank-you-confirmation/assets/icon.png">
+<link rel="apple-touch-icon" href="/thank-you-confirmation/assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<!-- Wistia: every video shows a custom thumbnail and loads its player on click -->
+<script src="https://fast.wistia.com/player.js" async></script>
+<link rel="preload" as="image" href="/thank-you-confirmation/assets/thumb-vsl-lorenzo.jpg">
+
+<style>
+  :root{
+    /* Droppable palette (same as the dashboard) */
+    --night:#142131;
+    --night-2:#1b2c40;
+    --slate:#355070;
+    --sage:#cfd7c7;
+    --paper:#dfe4d8;
+    --card:#eef1ea;
+    --card-2:#f5f6f2;
+    --ink:#1b2c40;
+    --ink-2:#3d4e62;
+    --muted:#6a7889;
+    --line:rgb(27 44 64 / .12);
+    --amber:#a8762f;
+    --radius:16px;
+    --display:'Instrument Serif',Georgia,serif;
+    --sans:'Inter',system-ui,-apple-system,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  @media (max-width:640px){.wrap{padding:0 16px}}
+
+  /* grain, like the dashboard */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.22;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  /* ---------- shared ---------- */
+  .pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 14px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  .step-pill{background:var(--ink);color:var(--sage)}
+  .display{font-family:var(--display);font-weight:400;line-height:1;letter-spacing:-.01em}
+  .display em{font-style:italic}
+  .step{padding:88px 0;text-align:center}
+  .step h2{font-size:clamp(42px,6vw,68px);margin:18px 0 12px}
+  .step .sub{color:var(--ink-2);font-size:16px;max-width:500px;margin:0 auto}
+  .chev{display:flex;justify-content:center;color:#9aa6a0;padding-top:8px}
+  .chev svg{animation:bob 2.2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(5px)}}
+
+  /* ---------- HERO: night navy fading into sage paper ---------- */
+  .hero{position:relative;text-align:center;color:var(--card-2);padding:30px 0 64px;
+    background:
+      radial-gradient(90% 55% at 50% 0%, rgba(53,80,112,.9) 0%, rgba(53,80,112,0) 70%),
+      linear-gradient(180deg,var(--night) 0%,var(--night-2) 34%,#2b4058 52%,#6f8193 68%,#b9c3b0 82%,var(--paper) 94%);
+    background-color:var(--paper)}
+  .lockup{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+  .lockup img{height:30px;width:auto}
+  .lockup .name{font-family:var(--display);font-size:24px;letter-spacing:.01em;line-height:1}
+  .lockup .name i{font-style:italic;opacity:.75}
+
+  .hero h1{font-size:clamp(46px,6vw,74px);margin:40px 0 16px;color:#fff}
+  .status-row{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500;color:var(--sage)}
+  .confirmed{background:var(--sage);color:var(--ink);border-radius:999px;padding:6px 12px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px}
+
+  .watch{margin-top:44px}
+  .watch .step-pill{background:var(--sage);color:var(--ink)}
+  .watch h2{font-size:clamp(30px,4vw,44px);margin:14px 0 24px;color:#fff}
+  .frame{max-width:960px;margin:0 auto;border-radius:12px;overflow:hidden}
+  .media.hero-media .play{left:18px;bottom:18px;width:64px;height:64px}
+  .watch .meta{margin-top:14px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+
+  /* ---------- video cards (team + client work) ---------- */
+  .vgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:40px;text-align:left}
+  @media (max-width:760px){.vgrid{grid-template-columns:1fr;gap:16px}}
+  .vcard{display:flex;flex-direction:column}
+  .vcard .media{border-radius:12px}
+  .media{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:var(--night);cursor:pointer;overflow:hidden}
+  .media img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+  .media:hover img{transform:scale(1.03)}
+  .media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,33,49,0) 55%,rgba(20,33,49,.55) 100%);pointer-events:none}
+  .media .play{position:absolute;left:14px;bottom:14px;z-index:1;width:50px;height:50px;border-radius:50%;background:var(--sage);display:grid;place-items:center;box-shadow:0 12px 28px -10px rgba(0,0,0,.6);transition:transform .2s ease}
+  .media:hover .play{transform:scale(1.08)}
+  .media .play svg{margin-left:3px}
+  .media .dur{position:absolute;right:12px;bottom:12px;z-index:1;background:rgba(20,33,49,.8);color:var(--card-2);border-radius:5px;padding:3px 8px;font-family:var(--mono);font-size:11px;font-weight:600}
+  .media.playing{cursor:default;background:#000}
+  .media.playing::after{display:none}
+  .media wistia-player{position:absolute;inset:0;width:100%;height:100%}
+  .vcard .body{padding:16px 2px 0}
+  .vcard .who{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--slate);margin-bottom:6px}
+  .vcard h3{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;letter-spacing:-.01em}
+  .vcard p{color:var(--ink-2);font-size:14.5px;margin-top:8px}
+
+  /* client work: one wide card */
+  .wide{max-width:960px;margin:40px auto 0;text-align:left}
+  .wide .vcard h3{font-size:34px}
+
+  /* frames strip */
+  .strip{margin-top:28px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+  .strip .track{display:flex;gap:12px;width:max-content;animation:slide 48s linear infinite;animation-play-state:paused}
+  .strip.in .track{animation-play-state:running}
+  .strip img{height:120px;width:213px;object-fit:cover;flex:none;border-radius:10px;filter:saturate(.9)}
+  @keyframes slide{to{transform:translateX(-50%)}}
+  @media (max-width:640px){.strip img{height:86px;width:153px}}
+
+  /* ---------- Confirm ---------- */
+  .cal-row{display:flex;justify-content:center;gap:14px;margin:30px 0 8px;flex-wrap:wrap}
+  .cal{display:flex;flex-direction:column;align-items:center;gap:10px;width:110px;padding:8px 4px;text-decoration:none;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);transition:transform .15s,color .15s}
+  .cal:hover{transform:translateY(-2px);color:var(--ink)}
+  .cal svg{width:36px;height:36px}
+  .tut{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:40px;text-align:left}
+  @media (max-width:820px){.tut{grid-template-columns:1fr;gap:40px}}
+  .tut-card{display:flex;flex-direction:column;gap:14px}
+  .tut-card .top{display:flex;align-items:center;gap:12px}
+  .tut-card .n{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--sage);display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;flex:none}
+  .tut-card h3{font-size:18px;font-weight:700;letter-spacing:-.015em}
+  .tut-card p{color:var(--ink-2);font-size:14.5px}
+  .tut-card .shot{margin-top:auto;border-radius:10px;overflow:hidden}
+
+  /* ---------- Closing ---------- */
+  .closing{text-align:center;padding:48px 0 104px;color:var(--card-2);background:linear-gradient(180deg,var(--paper) 0%,#9aa9a6 30%,#355070 70%,var(--night) 100%)}
+  .closing .step-pill{background:var(--ink);color:var(--sage)}
+  .closing h2{font-size:clamp(50px,8vw,100px);margin:18px 0 12px;color:#fff}
+  .closing p{color:var(--sage);max-width:460px;margin:0 auto}
+  .closing .lockup{margin-top:44px;color:var(--sage)}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.chev svg,.strip .track{animation:none}}
+
+  @media (max-width:640px){
+    .hero{padding-top:24px;padding-bottom:72px}
+    .hero h1{font-size:46px;margin-top:30px}
+    .watch{margin-top:32px}
+    .step{padding:64px 0}
+    .lockup .name{font-size:21px}
+    .cal{width:92px}
+    .vcard h3,.wide .vcard h3{font-size:27px}
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO + STEP 1 -->
+<header class="hero">
+  <div class="wrap">
+    <span class="lockup" aria-label="Droppable Studio">
+      <img src="/thank-you-confirmation/assets/logo-sage.png" alt="">
+      <span class="name">Droppable <i>Studio</i></span>
+    </span>
+
+    <h1 class="display">You're almost <em>done...</em></h1>
+    <div class="status-row">Your call is <span class="confirmed"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Confirmed</span></div>
+
+    <div class="watch">
+      <span class="pill step-pill">Step 1 of 4</span>
+      <h2 class="display">Watch this video in full <em>before your call</em></h2>
+      <div class="frame">
+        <button class="media hero-media" data-wistia-id="qj8gjh963c" aria-label="Play: Watch before your call">
+          <img src="/thank-you-confirmation/assets/thumb-vsl-lorenzo.jpg" alt="Lorenzo" fetchpriority="high">
+          <span class="play"><svg width="26" height="26" viewBox="0 0 24 24" fill="#1b2c40"><path d="M7 4v16l13-8z"/></svg></span>
+          <span class="dur">2:59</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="chev" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+
+  <!-- STEP 2: Meet the team -->
+  <section class="step" style="padding-top:48px">
+    <div class="wrap">
+      <span class="pill step-pill reveal">Step 2 of 4</span>
+      <h2 class="display reveal">Meet the <em>team</em></h2>
+
+      <!-- data-wistia-id = Wistia media ID; click swaps the thumbnail for the player -->
+      <div class="vgrid">
+        <article class="vcard reveal">
+          <button class="media" data-wistia-id="9k22ddfti9" aria-label="Play: Meet Lorenzo">
+            <img src="/thank-you-confirmation/assets/thumb-9k22ddfti9.jpg" alt="" loading="lazy">
+            <span class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="#1b2c40"><path d="M7 4v16l13-8z"/></svg></span>
+            <span class="dur">1:39</span>
+          </button>
+          <div class="body">
+            <div class="who">Founder · Creative director</div>
+            <h3>Meet Lorenzo</h3>
+          </div>
+        </article>
+        <article class="vcard reveal">
+          <button class="media" data-wistia-id="1dfh83p71o" aria-label="Play: Meet Matteo">
+            <img src="/thank-you-confirmation/assets/thumb-1dfh83p71o.jpg" alt="" loading="lazy">
+            <span class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="#1b2c40"><path d="M7 4v16l13-8z"/></svg></span>
+            <span class="dur">1:54</span>
+          </button>
+          <div class="body">
+            <div class="who">Partner · COO</div>
+            <h3>Meet Matteo</h3>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="chev" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+
+  <!-- STEP 3: Client work -->
+  <section class="step" style="padding-top:48px">
+    <div class="wrap">
+      <span class="pill step-pill reveal">Step 3 of 4</span>
+      <h2 class="display reveal">Our <em>client work</em></h2>
+
+      <div class="wide">
+        <article class="vcard reveal">
+          <button class="media" data-wistia-id="bnjh8og319" aria-label="Play: Lorenzo on client work">
+            <img src="/thank-you-confirmation/assets/thumb-bnjh8og319.jpg" alt="" loading="lazy">
+            <span class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="#1b2c40"><path d="M7 4v16l13-8z"/></svg></span>
+            <span class="dur">3:15</span>
+          </button>
+          <div class="body">
+            <div class="who">Lorenzo · Walkthrough</div>
+            <h3>Lorenzo on client work</h3>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="strip reveal" aria-hidden="true">
+      <div class="track">
+        <img src="/thank-you-confirmation/assets/frames/reel-cold-culture.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-dji.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/gucci.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-0507.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-1754.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-v2.jpg" alt="" loading="lazy" decoding="async" width="213" height="120">
+        <img src="/thank-you-confirmation/assets/frames/reel-cold-culture.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-dji.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/gucci.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-0507.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-1754.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-v2.jpg" alt="" loading="lazy" decoding="async" width="213" height="120">
+      </div>
+    </div>
+  </section>
+
+  <div class="chev" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+
+  <!-- STEP 4: Confirm -->
+  <section class="step" style="padding-top:48px">
+    <div class="wrap">
+      <span class="pill step-pill reveal">Step 4 of 4</span>
+      <h2 class="display reveal">Confirm your <em>call</em></h2>
+
+      <div class="cal-row reveal">
+        <a class="cal" href="https://www.icloud.com/calendar" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="#1b2c40"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+          Apple
+        </a>
+        <a class="cal" href="https://calendar.google.com" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Google
+        </a>
+        <a class="cal" href="https://outlook.live.com/calendar" target="_blank" rel="noopener">
+          <svg viewBox="0 0 23 23"><path fill="#F25022" d="M0 0h11v11H0z"/><path fill="#00A4EF" d="M12 0h11v11H12z"/><path fill="#7FBA00" d="M0 12h11v11H0z"/><path fill="#FFB900" d="M12 12h11v11H12z"/></svg>
+          Outlook
+        </a>
+      </div>
+
+      <div class="tut">
+        <div class="tut-card reveal">
+          <div class="top"><span class="n">1</span><h3>Accept the calendar invite</h3></div>
+          <p>Open the invite in your inbox and click <strong>Yes</strong> so the call is saved in your calendar and you get a reminder.</p>
+          <div class="shot"><img src="/thank-you-confirmation/assets/accept-invite.png" alt="Calendar invite with Yes, No and Maybe buttons" loading="lazy"></div>
+        </div>
+        <div class="tut-card reveal">
+          <div class="top"><span class="n">2</span><h3>Find your meeting link</h3></div>
+          <p>The same email includes a clickable Zoom or Google Meet link. That's where we'll meet at the scheduled time.</p>
+          <div class="shot"><img src="/thank-you-confirmation/assets/meeting-link.png" alt="Email with the Google Meet link highlighted" loading="lazy"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING -->
+  <section class="closing">
+    <div class="wrap">
+      <span class="pill step-pill reveal">All set</span>
+      <h2 class="display reveal">See you on <em>the call.</em></h2>
+      <p class="reveal">Come with your ideas, references, even your doubts. We'll find the direction together.</p>
+      <span class="lockup reveal" aria-label="Droppable Studio">
+        <img src="/thank-you-confirmation/assets/logo-sage.png" alt="">
+        <span class="name">Droppable <i>Studio</i></span>
+      </span>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Video cards: thumbnail facade; on click load the Wistia player inline and autoplay.
+  document.querySelectorAll('.media[data-wistia-id]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.dataset.wistiaId;
+      if (!document.querySelector('script[data-wistia="' + id + '"]')) {
+        var s = document.createElement('script');
+        s.src = 'https://fast.wistia.com/embed/' + id + '.js';
+        s.type = 'module'; s.async = true; s.dataset.wistia = id;
+        document.head.appendChild(s);
+      }
+      var p = document.createElement('wistia-player');
+      p.setAttribute('media-id', id);
+      p.setAttribute('aspect', '1.7777777777777777');
+      p.setAttribute('autoplay', '');
+      p.addEventListener('api-ready', function () { try { p.play(); } catch (e) {} }, { once: true });
+      btn.classList.add('playing');
+      btn.replaceChildren(p);
+    }, { once: true });
+  });
+
+  // Scroll reveal
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px' }) : null;
+  document.querySelectorAll('.reveal').forEach(function (el) { io ? io.observe(el) : el.classList.add('in'); });
+</script>
+</body>
+</html>
