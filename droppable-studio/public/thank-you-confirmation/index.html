@@ -84,9 +84,7 @@
   .media:hover .badge{transform:translate(-50%,-50%) scale(1.07)}
   .badge .core{position:absolute;inset:0;border-radius:50%;background:rgba(207,215,199,.18);-webkit-backdrop-filter:blur(2px) saturate(1.15);backdrop-filter:blur(2px) saturate(1.15);display:flex;align-items:center;justify-content:center;gap:7%;box-shadow:0 16px 40px -14px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(234,240,227,.7);transition:background .25s ease}
   .media:hover .badge .core{background:rgba(207,215,199,.3)}
-  .badge .core img{height:40%;width:auto}
-  .badge .core img{filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
-  .badge .core .tri{width:26%;height:26%;fill:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+  .badge .core .tri{width:36%;height:36%;margin-left:7%;fill:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
 
   /* intro cards: name set on the thumbnail */
   .media .title{position:absolute;left:0;right:0;top:56%;z-index:1;display:flex;justify-content:center;pointer-events:none;font-family:var(--display);font-size:clamp(38px,5.4vw,60px);line-height:1;color:#fff;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.55)}
@@ -122,9 +120,9 @@
   .strip{margin-top:28px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
   .strip .track{display:flex;gap:12px;width:max-content;animation:slide 48s linear infinite;animation-play-state:paused}
   .strip.in .track{animation-play-state:running}
-  .strip img{height:120px;width:213px;object-fit:cover;flex:none;border-radius:10px;filter:saturate(.9)}
+  .strip video{height:120px;width:213px;object-fit:cover;flex:none;border-radius:10px;background:var(--night)}
   @keyframes slide{to{transform:translateX(-50%)}}
-  @media (max-width:640px){.strip img{height:86px;width:153px}}
+  @media (max-width:640px){.strip video{height:86px;width:153px}}
 
   /* ---------- Confirm ---------- */
   .cal-row{display:flex;justify-content:center;gap:14px;margin:30px 0 8px;flex-wrap:wrap}
@@ -184,7 +182,6 @@
           <img src="/thank-you-confirmation/assets/thumb-main-lorenzo.jpg" alt="Lorenzo" fetchpriority="high">
           <span class="badge" aria-hidden="true">
             <span class="core">
-              <img src="/thank-you-confirmation/assets/logo-sage.png" alt="">
               <svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>
             </span>
           </span>
@@ -208,14 +205,14 @@
         <article class="vcard reveal">
           <button class="media titled" data-wistia-id="9k22ddfti9" aria-label="Play: Meet Lorenzo">
             <img src="/thank-you-confirmation/assets/thumb-9k22ddfti9.jpg" alt="" loading="lazy">
-            <span class="badge" aria-hidden="true"><span class="core"><img src="/thank-you-confirmation/assets/logo-sage.png" alt=""><svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span>
+            <span class="badge" aria-hidden="true"><span class="core"><svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span>
             <span class="title">Meet <em>Lorenzo</em></span>
           </button>
         </article>
         <article class="vcard reveal">
           <button class="media titled" data-wistia-id="1dfh83p71o" aria-label="Play: Meet Matteo">
             <img src="/thank-you-confirmation/assets/thumb-meet-matteo.jpg" alt="" loading="lazy">
-            <span class="badge" aria-hidden="true"><span class="core"><img src="/thank-you-confirmation/assets/logo-sage.png" alt=""><svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span>
+            <span class="badge" aria-hidden="true"><span class="core"><svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span>
             <span class="title">Meet <em>Matteo</em></span>
           </button>
         </article>
@@ -235,20 +232,16 @@
         <article class="vcard reveal">
           <button class="media" data-wistia-id="bnjh8og319" aria-label="Play: Lorenzo on client work">
             <img src="/thank-you-confirmation/assets/thumb-bnjh8og319.jpg" alt="" loading="lazy">
-            <span class="badge" aria-hidden="true"><span class="core"><img src="/thank-you-confirmation/assets/logo-sage.png" alt=""><svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span>
+            <span class="badge" aria-hidden="true"><span class="core"><svg class="tri" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></span>
           </button>
-          <div class="body">
-            <div class="who">Lorenzo · Walkthrough</div>
-            <h3>Lorenzo on client work</h3>
-          </div>
         </article>
       </div>
     </div>
 
     <div class="strip reveal" aria-hidden="true">
       <div class="track">
-        <img src="/thank-you-confirmation/assets/frames/reel-cold-culture.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-dji.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/gucci.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-0507.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-1754.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-v2.jpg" alt="" loading="lazy" decoding="async" width="213" height="120">
-        <img src="/thank-you-confirmation/assets/frames/reel-cold-culture.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-dji.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/gucci.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-0507.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-1754.jpg" alt="" loading="lazy" decoding="async" width="213" height="120"><img src="/thank-you-confirmation/assets/frames/reel-v2.jpg" alt="" loading="lazy" decoding="async" width="213" height="120">
+        <video muted loop playsinline preload="none" poster="/thank-you-confirmation/assets/frames/reel-cold-culture.jpg" data-src="/thank-you-confirmation/assets/reels/reel-cold-culture.mp4"></video><video muted loop playsinline preload="none" poster="/thank-you-confirmation/assets/frames/reel-dji.jpg" data-src="/thank-you-confirmation/assets/reels/reel-dji.mp4"></video><video muted loop playsinline preload="none" poster="/thank-you-confirmation/assets/frames/gucci.jpg" data-src="/thank-you-confirmation/assets/reels/gucci.mp4"></video><video muted loop playsinline preload="none" poster="/thank-you-confirmation/assets/frames/reel-0507.jpg" data-src="/thank-you-confirmation/assets/reels/reel-0507.mp4"></video><video muted loop playsinline preload="none" poster="/thank-you-confirmation/assets/frames/reel-1754.jpg" data-src="/thank-you-confirmation/assets/reels/reel-1754.mp4"></video><video muted loop playsinline preload="none" poster="/thank-you-confirmation/assets/frames/reel-v2.jpg" data-src="/thank-you-confirmation/assets/reels/reel-v2.mp4"></video>
+        <video muted loop playsinline preload="none" poster="/thank-you-confirmation/assets/frames/reel-cold-culture.jpg" data-src="/thank-you-confirmation/assets/reels/reel-cold-culture.mp4"></video><video muted loop playsinline preload="none" poster="/thank-you-confirmation/assets/frames/reel-dji.jpg" data-src="/thank-you-confirmation/assets/reels/reel-dji.mp4"></video><video muted loop playsinline preload="none" poster="/thank-you-confirmation/assets/frames/gucci.jpg" data-src="/thank-you-confirmation/assets/reels/gucci.mp4"></video><video muted loop playsinline preload="none" poster="/thank-you-confirmation/assets/frames/reel-0507.jpg" data-src="/thank-you-confirmation/assets/reels/reel-0507.mp4"></video><video muted loop playsinline preload="none" poster="/thank-you-confirmation/assets/frames/reel-1754.jpg" data-src="/thank-you-confirmation/assets/reels/reel-1754.mp4"></video><video muted loop playsinline preload="none" poster="/thank-you-confirmation/assets/frames/reel-v2.jpg" data-src="/thank-you-confirmation/assets/reels/reel-v2.mp4"></video>
       </div>
     </div>
   </section>
@@ -325,6 +318,16 @@
       btn.replaceChildren(p);
     }, { once: true });
   });
+
+  // Artwork strip: reels load only when the strip is near the screen, and pause when it leaves.
+  (function () {
+    var strip = document.querySelector('.strip'); if (!strip) return;
+    var vids = strip.querySelectorAll('video');
+    function start() { vids.forEach(function (v) { if (!v.src) { v.src = v.dataset.src; } var p = v.play(); if (p && p.catch) p.catch(function () {}); }); }
+    function stop() { vids.forEach(function (v) { v.pause(); }); }
+    if (!('IntersectionObserver' in window)) { start(); return; }
+    new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop(); }, { rootMargin: '200px 0px' }).observe(strip);
+  })();
 
   // Scroll reveal
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
