@@ -28,6 +28,8 @@ const FIELD_ORDER = [
   "Email",
   "Phone Number",
   "Company (preferred)",
+  "Website",
+  "Instagram / social media",
   "Strategy call",
   "Industry",
   "What does your brand do, and who is it for?",

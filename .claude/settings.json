@@ -84,7 +84,8 @@
       "Bash(node -e \"const c=require\\('child_process'\\);\")",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3210/preorder)",
       "Bash(echo \"=== tsc exit: $? ===\")",
-      "ClaudeInChromeDomain(vercel.com)"
+      "ClaudeInChromeDomain(vercel.com)",
+      "mcp__claude-in-chrome__tabs_context_mcp"
     ],
     "additionalDirectories": [
       "/Users/lollo/Library/Caches/ms-playwright-mcp/mcp-chrome-6127ba8"

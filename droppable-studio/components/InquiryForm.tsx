@@ -766,6 +766,24 @@ export default function InquiryForm({
                     full
                     error={errors["Company (preferred)"]}
                   />
+                  <TextControl
+                    label="Website"
+                    name="Website"
+                    value={answers["Website"] ?? ""}
+                    onChange={(v) => set("Website", v)}
+                    placeholder="acme.com"
+                    full
+                    error={errors["Website"]}
+                  />
+                  <TextControl
+                    label="Instagram profile or other social media"
+                    name="Instagram / social media"
+                    value={answers["Instagram / social media"] ?? ""}
+                    onChange={(v) => set("Instagram / social media", v)}
+                    placeholder="@acme"
+                    full
+                    error={errors["Instagram / social media"]}
+                  />
                 </div>
               )}
             </div>
