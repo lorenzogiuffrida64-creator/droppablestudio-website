@@ -197,7 +197,7 @@ export default function DropCanvas() {
   const keysRef = useRef<Key[]>(KEYS);
   const morphRef = useRef<"scroll" | "pawn">("scroll");
   const renderStaticRef = useRef<() => void>(() => {});
-  /* the school, inquiry, apply, portfolio and legal pages are drop-free; the
+  /* the school, inquiry, apply, mentorship, portfolio and legal pages are drop-free; the
      loop reads this each frame to pause, and the canvas is hidden outright */
   const hiddenRef = useRef(false);
 
@@ -209,6 +209,8 @@ export default function DropCanvas() {
       pathname === "/portfolio" || // the wheel carries the page; no WebGL on top
       pathname === "/privacy" ||
       pathname === "/terms" ||
+      pathname.startsWith("/mentorship") ||
+      pathname === "/vault" ||
       inquiry;
     hiddenRef.current = hidden;
     const canvas = canvasRef.current;

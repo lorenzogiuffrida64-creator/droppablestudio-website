@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
+import Script from "next/script";
 import "./globals.css";
 import DropCanvas from "@/components/DropCanvas";
+import { TRACKING_ON } from "@/config/features";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -52,6 +54,8 @@ export default function RootLayout({
         <DropCanvas />
         <div className="grain" aria-hidden="true" />
         {children}
+        {/* consent banner + first-party analytics (see public/ds.js) */}
+        {TRACKING_ON && <Script src="/ds.js" strategy="afterInteractive" />}
       </body>
     </html>
   );

@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { TRACKING_ON } from "@/config/features";
 import { isValidDialCode } from "@/config/countryCodes";
 import CountryCodeField from "@/components/CountryCodeField";
 import Skel from "@/components/Skel";
@@ -16,6 +17,7 @@ import ReelCarousel from "@/components/ReelCarousel";
 import { LINKS } from "@/config/links";
 import { WORK } from "@/config/work";
 import { INQUIRY_TYPES, type InquiryType } from "@/config/inquiry";
+import { attribution, track, visitorId } from "@/lib/track";
 
 /* the welcome screen's proof: every live reel, then the brands behind them */
 const SHOWCASE = WORK.filter((w) => Boolean(w.video));
@@ -230,6 +232,23 @@ type Status = "idle" | "submitting" | "done" | "error";
 
 const isEmail = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
 
+/* a stable, readable name per step for analytics (the audit's drop-off table) */
+const stepName = (s: Step) =>
+  s.kind === "contact"
+    ? "Contact details"
+    : s.kind === "call"
+      ? "Book a call"
+      : s.name;
+
+/* sandbox runs (/inquiry?sandbox=1) never reach the audit */
+const inSandbox = () =>
+  typeof window !== "undefined" &&
+  new URLSearchParams(window.location.search).has("sandbox");
+
+function ftrack(event: string, props: Record<string, string | number | boolean | undefined>) {
+  if (TRACKING_ON && !inSandbox()) track(event, props);
+}
+
 /* the same brief without its Calendly step — for the hidden /brief page we
    send by hand to leads whose call is already on the calendar */
 const STEPS_NO_CALL = STEPS.filter((s) => s.kind !== "call");
@@ -243,7 +262,24 @@ export default function InquiryForm({
   type?: InquiryType;
 } = {}) {
   const steps = callBooked ? STEPS_NO_CALL : STEPS;
+  const contactIndex = steps.findIndex((s) => s.kind === "contact");
   const [started, setStarted] = useState(false);
+
+  /* analytics: one random id per form fill (in memory only, never stored on
+     the device) ties the step events together so the audit can tell where
+     each fill stopped; timers measure time per step and in total */
+  const fsRef = useRef<string | null>(null);
+  const fs = () => (fsRef.current ||= crypto.randomUUID());
+  const startedAt = useRef(0);
+  const stepShownAt = useRef(0);
+  const inquiryType = type ? INQUIRY_TYPES[type] : "Brand project";
+
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    ftrack("form_open", { fs: fs(), type: inquiryType, brief: callBooked });
+  }, []);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({ "Phone Code": "+39" });
   const [errors, setErrors] = useState<Errors>({});
@@ -289,6 +325,7 @@ export default function InquiryForm({
            iframe never collapses between screens */
         if (h >= 400) setCalendlyHeight(h);
       } else if (e.data?.event === "calendly.event_scheduled") {
+        ftrack("call_booked", { fs: fs() });
         setBooking({
           event: String(e.data.payload?.event?.uri ?? ""),
           invitee: String(e.data.payload?.invitee?.uri ?? ""),
@@ -318,6 +355,18 @@ export default function InquiryForm({
     current.kind === "choice" && answers[current.name] === "Other";
 
   const stepRef = useRef<HTMLDivElement>(null);
+
+  /* step_view each time a new screen of the brief shows */
+  useEffect(() => {
+    if (!started || booked || status === "done") return;
+    stepShownAt.current = Date.now();
+    ftrack("form_step_view", {
+      fs: fs(),
+      step: step + 1,
+      step_name: stepName(steps[step]),
+      total,
+    });
+  }, [step, started]);
 
   /* move focus into each new screen so keyboard + screen-reader users land
      on the first control; the aria-live counter announces the new step */
@@ -368,16 +417,63 @@ export default function InquiryForm({
   function goNext() {
     const e = validateStep(step);
     setErrors(e);
-    if (Object.keys(e).length) return;
+    if (Object.keys(e).length) {
+      ftrack("form_error", {
+        fs: fs(),
+        step: step + 1,
+        step_name: stepName(current),
+        fields: Object.keys(e).join(", ").slice(0, 200),
+      });
+      return;
+    }
     /* the call step only sends once Calendly confirms a booking */
     if (current.kind === "call" && !booked) return;
+    ftrack("form_step_complete", {
+      fs: fs(),
+      step: step + 1,
+      step_name: stepName(current),
+      total,
+      ms: Date.now() - stepShownAt.current,
+      /* multiple-choice answers only — never free text */
+      answer: current.kind === "choice" ? answers[current.name] : undefined,
+    });
+    if (contactIndex >= 0 && step >= contactIndex) savePartial(step + 1);
     if (isLast) void submit();
     else setStep((s) => s + 1);
   }
 
   function goBack() {
     setErrors({});
+    ftrack("form_back", { fs: fs(), step: step + 1, step_name: stepName(current) });
     setStep((s) => Math.max(0, s - 1));
+  }
+
+  /* from the contact step on, each Next saves the brief so far as a
+     "partial" lead (the contact step tells the visitor) — a fill that stops
+     before sending still reaches the studio */
+  function savePartial(completedStep: number) {
+    if (!TRACKING_ON || inSandbox()) return;
+    const next = steps[completedStep];
+    const code = answers["Phone Code"] ?? "";
+    const number = (answers["Phone Number"] ?? "").trim();
+    void fetch("/api/lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({
+        answers: {
+          ...answers,
+          "Phone Number": `${code} ${number}`.trim(),
+          "Inquiry type": inquiryType,
+          _fs: fs(),
+          _vid: visitorId(),
+          _attr: attribution(),
+        },
+        step: completedStep + 1,
+        step_name: next ? stepName(next) : "Sent",
+        total,
+      }),
+    }).catch(() => {});
   }
 
   function onFormSubmit(ev: FormEvent<HTMLFormElement>) {
@@ -392,7 +488,7 @@ export default function InquiryForm({
        notification reads "Phone Number: +39 328 827 3008" */
     const payload: Answers = {
       ...answers,
-      "Inquiry type": type ? INQUIRY_TYPES[type] : "Brand project",
+      "Inquiry type": inquiryType,
       "Strategy call": booked
         ? "Booked via Calendly"
         : callBooked
@@ -437,13 +533,26 @@ export default function InquiryForm({
       const res = await fetch("/api/inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          ...payload,
+          /* analytics links: form fill id, consenting visitor id, source */
+          _fs: fs(),
+          _vid: visitorId(),
+          _attr: attribution(),
+        }),
       });
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
       setStatus("done");
+      ftrack("form_submit", {
+        fs: fs(),
+        type: inquiryType,
+        booked: booked || callBooked,
+        total_ms: startedAt.current ? Date.now() - startedAt.current : undefined,
+      });
       window.scrollTo({ top: 0, behavior: "auto" });
     } catch (err) {
       console.error(err);
+      ftrack("form_submit_error", { fs: fs(), msg: String(err).slice(0, 120) });
       setStatus("error");
     }
   }
@@ -481,7 +590,11 @@ export default function InquiryForm({
               <button
                 type="button"
                 className="btn"
-                onClick={() => setStarted(true)}
+                onClick={() => {
+                  startedAt.current = Date.now();
+                  ftrack("form_start", { fs: fs(), type: inquiryType });
+                  setStarted(true);
+                }}
               >
                 Start <span className="arr">→</span>
               </button>
@@ -784,6 +897,13 @@ export default function InquiryForm({
                     full
                     error={errors["Instagram / social media"]}
                   />
+                  {TRACKING_ON && (
+                  <p className="inq-privacy">
+                    We use these details only to reply to your inquiry. From
+                    here on your answers are saved as you go, so nothing gets
+                    lost. <Link href="/privacy-policy">Privacy policy</Link>
+                  </p>
+                  )}
                 </div>
               )}
             </div>
@@ -806,7 +926,10 @@ export default function InquiryForm({
                   <button
                     type="button"
                     className="inq-skip"
-                    onClick={() => setStep((s) => s + 1)}
+                    onClick={() => {
+                      ftrack("form_skip", { fs: fs(), step: step + 1, step_name: stepName(current) });
+                      setStep((s) => s + 1);
+                    }}
                   >
                     Skip
                   </button>

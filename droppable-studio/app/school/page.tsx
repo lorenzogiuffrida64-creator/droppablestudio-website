@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageView, StickyCta } from "@/components/school/Client";
+import { StickyCta } from "@/components/school/Client";
 import {
   Hero,
   Testimonials,
@@ -45,7 +45,6 @@ export const metadata: Metadata = {
 export default function SchoolPage() {
   return (
     <>
-      <PageView />
       <header className="m-head">
         <Link href="/" className="brand">
           <img src="/logo-blue.png" alt="Droppable Studio logo" />

@@ -17,6 +17,12 @@
  *                      meeting link, answers) is folded into this same email.
  */
 
+import { after } from "next/server";
+import { dbInsert } from "@/lib/db";
+import { leadRow } from "@/lib/leads";
+import { TRACKING_ON } from "@/config/features";
+import { requestContext } from "@/lib/request-context";
+
 export const runtime = "nodejs";
 
 /* email layout order — follows the new progressive form (InquiryForm.tsx):
@@ -91,15 +97,16 @@ async function calendlyGet(uri: string, token: string) {
 async function calendlyRows(
   eventUri: string,
   inviteeUri: string
-): Promise<{ k: string; v: string }[]> {
+): Promise<{ rows: { k: string; v: string }[]; startTime?: string }> {
+  const none = { rows: [] };
   const token = process.env.CALENDLY_TOKEN;
-  if (!token || !eventUri) return [];
+  if (!token || !eventUri) return none;
   try {
     const [event, invitee] = await Promise.all([
       calendlyGet(eventUri, token),
       inviteeUri ? calendlyGet(inviteeUri, token) : null,
     ]);
-    if (!event) return [];
+    if (!event) return none;
 
     const tz: string = invitee?.timezone || "Europe/Rome";
     const fmt = (iso: string, zone: string) =>
@@ -137,10 +144,10 @@ async function calendlyRows(
       rows.push({ k: "Reschedule", v: invitee.reschedule_url });
     }
     if (invitee?.cancel_url) rows.push({ k: "Cancel", v: invitee.cancel_url });
-    return rows;
+    return { rows, startTime: event.start_time };
   } catch (err) {
     console.error("Calendly lookup error", err);
-    return [];
+    return none;
   }
 }
 
@@ -178,21 +185,70 @@ export async function POST(req: Request) {
   const from =
     process.env.INQUIRY_FROM || "Droppable Studio <onboarding@resend.dev>";
 
-  if (!apiKey || to.length === 0) {
-    console.error("Inquiry email not configured: set RESEND_API_KEY and INQUIRY_TO");
-    return Response.json({ error: "Server not configured" }, { status: 500 });
-  }
-
   const rows = FIELD_ORDER.map((k) => ({ k, v: get(k) || "—" }));
 
   /* booking details sit right under the "Strategy call" line */
-  const callRows = await calendlyRows(
+  const call = await calendlyRows(
     get("_calendlyEvent"),
     get("_calendlyInvitee")
   );
-  if (callRows.length) {
+  if (call.rows.length) {
     const at = rows.findIndex((r) => r.k === "Strategy call") + 1;
-    rows.splice(at, 0, ...callRows);
+    rows.splice(at, 0, ...call.rows);
+  }
+
+  /* where the lead came from (utm / referrer / landing page), when known */
+  const lead = leadRow(data, requestContext(req));
+  const source = [
+    lead.utm_source,
+    lead.utm_medium,
+    lead.utm_campaign,
+    lead.utm_content,
+  ]
+    .filter(Boolean)
+    .join(" / ");
+  rows.push({
+    k: "Came from",
+    v: source || lead.referrer_host || "Direct / unknown",
+  });
+  if (lead.landing_path) rows.push({ k: "Landing page", v: lead.landing_path });
+
+  /* store the lead (the email below stays the source of truth if the
+     database is down — a failed write is logged, never shown to the lead) */
+  const booked = get("Strategy call").startsWith("Booked") ||
+    get("Strategy call").startsWith("Already booked");
+  if (TRACKING_ON) after(async () => {
+    await dbInsert(
+      "leads",
+      {
+        ...lead,
+        status: booked ? "booked" : "submitted",
+        submitted_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        call_at: call.startTime ?? null,
+        last_step: null,
+        last_step_name: "Sent",
+      },
+      "form_session",
+    );
+    if (lead.visitor_id && lead.email) {
+      await dbInsert(
+        "identities",
+        {
+          visitor_id: lead.visitor_id,
+          email: lead.email,
+          name: [lead.first_name, lead.last_name].filter(Boolean).join(" ") || null,
+          source: "inquiry",
+          last_seen: new Date().toISOString(),
+        },
+        "visitor_id",
+      );
+    }
+  });
+
+  if (!apiKey || to.length === 0) {
+    console.error("Inquiry email not configured: set RESEND_API_KEY and INQUIRY_TO");
+    return Response.json({ error: "Server not configured" }, { status: 500 });
   }
 
   const text = [

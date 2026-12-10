@@ -1,0 +1,116 @@
+/* The Vault (/vault) — brand tokens only (see CLAUDE.md → Brand system) */
+
+.page{position:relative;z-index:1;max-width:var(--w);margin:0 auto;padding:0 var(--pad)}
+
+/* ---------- hero + gate ---------- */
+.hero{text-align:center;padding:clamp(28px,6vh,72px) 0 clamp(48px,8vh,88px);display:flex;flex-direction:column;align-items:center}
+.eyebrow{justify-content:center;margin-bottom:22px}
+.hero h1{
+  font-weight:500;letter-spacing:var(--track);line-height:1;color:var(--blu-ink);
+  font-size:clamp(40px,6.4vw,84px);max-width:16ch;
+}
+.sub{color:var(--muted);max-width:34rem;margin-top:22px;font-size:clamp(16px,1.4vw,18px);line-height:1.55}
+
+.requested{
+  margin-top:30px;width:100%;max-width:520px;display:flex;align-items:center;gap:16px;text-align:left;
+  padding:12px;border:1px solid var(--line);border-radius:16px;background:rgba(234,240,227,.55);
+}
+.requested img{width:72px;height:90px;object-fit:cover;border-radius:10px;flex:none}
+.requested small{display:block;font-weight:700;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.requested strong{display:block;margin-top:4px;font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--blu-ink);line-height:1.25}
+
+.gate{width:100%;max-width:520px;margin-top:22px}
+.form{
+  display:flex;gap:6px;padding:6px;border-radius:999px;
+  background:var(--sage-bright);border:1px solid var(--line);
+  transition:box-shadow .35s var(--ease), border-color .35s;
+}
+.form:focus-within{border-color:var(--blu);box-shadow:0 10px 30px -16px rgba(27,44,64,.45)}
+.form input[type=email]{
+  flex:1;min-width:0;border:0;outline:0;background:transparent;
+  font:inherit;font-size:16px;color:var(--blu-ink);padding:0 18px;
+}
+.form input[type=email]::placeholder{color:var(--muted);opacity:.75}
+.form :global(.btn){padding:15px 26px;white-space:nowrap}
+.form :global(.btn:disabled){opacity:.6;cursor:wait}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.consent{margin-top:14px;font-size:13px;line-height:1.5;color:var(--muted)}
+.consent a{color:var(--blu-ink);text-decoration:underline;text-underline-offset:3px}
+.error{min-height:1.4em;margin-top:8px;font-size:14px;font-weight:600;color:var(--blu-ink)}
+
+.done{margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.done p{color:var(--muted);font-size:15px;max-width:30rem}
+
+/* ---------- library ---------- */
+.library{border-top:1px solid var(--line);padding:clamp(36px,6vh,64px) 0 clamp(48px,8vh,96px)}
+.libHead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:24px}
+.libHead h2{font-weight:500;letter-spacing:var(--track);line-height:1;color:var(--blu-ink);font-size:clamp(32px,4vw,52px)}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  font:inherit;font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  padding:9px 16px;border-radius:999px;cursor:pointer;
+  background:transparent;color:var(--blu);border:1.5px solid var(--line);
+  transition:background .3s,color .3s,border-color .3s;
+}
+.chip:hover{border-color:var(--blu)}
+.chipOn,.chipOn:hover{background:var(--blu);color:var(--sage);border-color:var(--blu)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{
+  position:relative;display:flex;flex-direction:column;text-align:left;overflow:hidden;
+  font:inherit;color:inherit;padding:0;cursor:pointer;
+  background:var(--sage-bright);border:1px solid var(--line);border-radius:18px;
+  transition:transform .45s var(--ease), box-shadow .45s var(--ease), border-color .3s;
+}
+.open .card:hover{transform:translateY(-4px);box-shadow:0 22px 40px -24px rgba(27,44,64,.55);border-color:var(--blu)}
+.highlight{border-color:var(--blu);box-shadow:0 0 0 1.5px var(--blu)}
+.thumb{display:block;aspect-ratio:4/5;background:var(--blu) center/cover no-repeat;transition:filter .6s var(--ease)}
+.grid:not(.open) .thumb{filter:blur(8px) saturate(.7) brightness(.8)}
+.meta{display:block;padding:12px 14px 15px}
+.cat{display:block;font-weight:700;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.title{display:block;margin-top:4px;font-weight:700;font-size:15px;letter-spacing:-.02em;line-height:1.3;color:var(--blu-ink)}
+.new{
+  position:absolute;top:10px;left:10px;z-index:1;
+  font-weight:700;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  padding:5px 10px;border-radius:999px;background:var(--sage-bright);color:var(--blu-ink);
+}
+.lock{
+  position:absolute;top:10px;right:10px;z-index:1;width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(27,44,64,.6);color:var(--sage-bright);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+
+/* ---------- school CTA + footer ---------- */
+.skool{
+  display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap;
+  margin-bottom:clamp(48px,8vh,96px);padding:clamp(28px,4vw,48px);
+  border-radius:24px;background:var(--blu);color:var(--sage);
+}
+.skool :global(.eyebrow){color:var(--muted-light);margin-bottom:14px}
+.skool h2{font-weight:500;letter-spacing:var(--track);line-height:1.05;font-size:clamp(26px,3vw,40px);color:var(--sage-bright);max-width:20ch}
+.skoolSub{margin-top:10px;color:var(--muted-light);font-size:15px;max-width:34rem}
+.skool :global(.btn){background:var(--sage);color:var(--blu-ink);border-color:var(--sage)}
+.skool :global(.btn:hover){background:var(--sage-bright);border-color:var(--sage-bright)}
+.skool :global(:focus-visible){outline-color:var(--sage)}
+
+.foot{
+  position:relative;z-index:1;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:22px var(--pad) 36px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);
+}
+.foot a:hover{color:var(--blu-ink)}
+
+@media (max-width:560px){
+  .form{flex-direction:column;border-radius:20px}
+  .form input[type=email]{padding:14px 12px}
+  .form :global(.btn){justify-content:center}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .meta{padding:10px 11px 12px}
+  .title{font-size:13.5px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .card,.thumb,.form{transition:none}
+  .open .card:hover{transform:none}
+}

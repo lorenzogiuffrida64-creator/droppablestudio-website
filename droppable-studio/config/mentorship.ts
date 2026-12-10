@@ -1,0 +1,288 @@
+/**
+ * The mentorship funnel (/mentorship → /apply → /book → /confirmed).
+ * All copy and every video slot live here, so the pages stay layout-only.
+ *
+ * VIDEOS: each slot is { label, src?, poster? }. While `src` is empty the page
+ * shows a branded placeholder with the label; set `src` (a path under /public,
+ * e.g. "/mentorship/vsl.mp4") and the real video takes its place.
+ *
+ * Text in [SQUARE BRACKETS] is a fact still to be filled in before launch.
+ */
+
+export type VideoSlot = {
+  label: string; // what goes here — shown on the placeholder, used as the aria-label
+  src?: string;
+  poster?: string;
+  wistia?: string; // Wistia media id (the 10 characters after /medias/)
+};
+
+/* ---------- landing (/mentorship) ---------- */
+
+export const HERO = {
+  eyebrow: "For AI creatives who can make the work but can't sell it",
+  headline: "Build your AI creative agency inside a working studio.",
+  accent: "On day 90, we hand you a client.",
+  sub: "Watch how Lorenzo and Matteo train you inside the studio, then put a paying client in your hands.",
+  video: { label: "Intro film · Lorenzo to camera" } as VideoSlot,
+  cta: "Apply now",
+  note: "Two minutes · We read every application",
+};
+
+export const DAYS = [
+  {
+    when: "Days 1–30",
+    title: "Direct",
+    body: "Lorenzo rebuilds your craft around what brands buy: studio workflow, spec campaigns, agency positioning.",
+  },
+  {
+    when: "Days 31–60",
+    title: "Sell",
+    body: "Matteo installs the sales side: outreach, pricing, proposals, and reviews of your recorded sales calls.",
+  },
+  {
+    when: "Days 61–90",
+    title: "Get handed a client",
+    body: "You work a live brief with the studio. On day 90 we personally introduce you to a paying client.",
+  },
+] as const;
+
+export const RECEIPTS: { video: VideoSlot; title: string }[] = [
+  {
+    video: { label: "Studio case · campaign + what the brand paid" },
+    title: "[Campaign headline, with the client's sign-off]",
+  },
+  {
+    video: { label: "Student story · first client" },
+    title: "[How NAME went from STARTING POINT to first paid campaign]",
+  },
+  {
+    video: { label: "Student story · handed a client" },
+    title: "[How NAME got placed on a live Droppable brief]",
+  },
+];
+
+export const FIT = {
+  yes: [
+    "You already make AI visuals or video people compliment, and almost nobody pays for",
+    "You've done a few cheap jobs and know you're underpricing",
+    "Your outreach gets no replies and your calls end in “I'll think about it”",
+    "You want to run an agency, not sell one-off clips",
+  ],
+  no: [
+    "You've never opened an AI tool. Start in the Droppable Skool instead",
+    "You want the client without the 90 days of work before it",
+    "You won't post, send outreach or record your sales calls for review",
+    "You're after prompts and presets, not a business",
+  ],
+};
+
+export const STORY = {
+  photo: { label: "Photo · Lorenzo in the studio" } as VideoSlot,
+  title: "Six tries chasing money.",
+  accent: "The seventh worked when I stopped.",
+  paras: [
+    "I started at 16 with nothing. A TikTok page with 40k followers and 23 million views paid about $5k, because I had attention and no idea how to sell. Then a failed fitness page, a failed creator agency, and cold calls to sell one $500 website. Broke.",
+    "I posted AI work on a page with zero followers because I liked it. Five months later: 10k followers, first clients, still a freelancer. The same work only sold at $2k to $7k a campaign once I learned positioning and sales. That's my result, not a promise of yours.",
+    "That gap, from artist to agency, is the one you're standing in. This closes it.",
+  ],
+  quote: "What would I do for hours, for nothing?",
+};
+
+export const COMMITMENT = {
+  lead: "Not a lead list. Not a job board. A real brand with a real budget, introduced by us, with our name next to yours.",
+  yourSide: [
+    "Show up to the calls",
+    "Ship the portfolio work to the studio's standard",
+    "Run the outreach and posting plan: [AGREED WEEKLY VOLUME]",
+    "Submit your recorded sales calls for review",
+  ],
+  promise:
+    "Do that, and on day 90 we introduce you to a client for a paid project worth at least [MINIMUM PROJECT VALUE].",
+  fine: "A service commitment, not an income promise. What you earn after the introduction depends on the work you deliver.",
+};
+
+export const FORK = [
+  {
+    tag: "Place 1",
+    title: "Exactly where you are now",
+    body: "Better visuals, the same empty inbox. Another quote sent and ignored.",
+  },
+  {
+    tag: "Place 2",
+    title: "Delivering for a client we handed you",
+    body: "A positioned agency, a sales process, and a paid brief on your desk.",
+  },
+] as const;
+
+export const DISCLAIMER =
+  "Results are not typical and vary with individual effort, experience and market conditions. Nothing on this page is a guarantee of income. The client introduction is subject to the programme terms.";
+
+/* ---------- application (/mentorship/apply) ---------- */
+
+export type Question = {
+  name: string;
+  title: string;
+  help?: string;
+  options: string[];
+  required?: boolean;
+};
+
+export const QUESTIONS: Question[] = [
+  {
+    name: "Stage",
+    title: "Where are you right now?",
+    options: [
+      "I make AI visuals but have never been paid for them",
+      "I've done a few small paid jobs",
+      "I have clients but can't get past low prices",
+      "I earn from another creative or marketing skill and want to add AI",
+      "I haven't started with AI tools yet",
+    ],
+  },
+  {
+    name: "Monthly income",
+    title: "What do you earn from AI creative work in a typical month?",
+    options: ["Nothing yet", "Under $500", "$500 to $2,000", "Over $2,000"],
+  },
+  {
+    name: "Investment",
+    title:
+      "If it's the right fit, are you in a position to invest around $3k over 3 months?",
+    options: ["Yes", "Yes, with a payment plan", "Not right now"],
+    required: true,
+  },
+  {
+    name: "Start",
+    title: "If you're accepted, how soon could you start?",
+    options: ["This week", "Within two weeks", "Within 30 days", "I'm just researching"],
+    required: true,
+  },
+  {
+    name: "Hours per week",
+    title: "How many hours a week can you commit for the next 90 days?",
+    options: ["Under 5", "5 to 10", "10 to 20", "20 or more"],
+  },
+];
+
+export const BOTTLENECK = {
+  name: "Bottleneck",
+  title: "What's stopping you from signing clients today?",
+  help: "Outreach, pricing, sales calls, positioning, confidence. Be specific.",
+};
+
+export const DECISION: Question = {
+  name: "Decision",
+  title: "If we're a fit, does anyone else need to agree before you invest?",
+  help: "A partner, parent or co-founder. If yes, bring them to the call.",
+  options: [
+    "No, it's my decision",
+    "Yes, and they can join the call",
+    "Yes, and they can't join the call",
+  ],
+};
+
+/* ---------- booking (/mentorship/book) ---------- */
+
+/* The 45-min mentorship call. Leave empty to show a placeholder; paste the
+   Calendly event URL (e.g. "https://calendly.com/droppablestudio/mentorship")
+   to embed it. Booking a slot sends the visitor to /mentorship/confirmed. */
+export const BOOKING_URL: string = "";
+
+/* ---------- confirmation (/mentorship/confirmed) ---------- */
+
+/* the Urgency video — Lorenzo alone, ~3 min: why this call should happen now */
+export const CONFIRM_VIDEO: VideoSlot = {
+  label: "Urgency video · Lorenzo · 2 min",
+  wistia: "l2yhyq1hwl",
+};
+
+export const TOPICS: { video: VideoSlot; title: string; body: string }[] = [
+  {
+    video: { label: "FAQ 1 · What happens on the call", wistia: "elb7ywgobj" },
+    title: "What happens on the call",
+    body: "How the 45 minutes go, who you'll speak with, and what we decide together.",
+  },
+  {
+    video: { label: "FAQ 2 · Not experienced enough", wistia: "oc9yf5vwpo" },
+    title: "\u201cI'm not experienced enough\u201d",
+    body: "Why you don't need a background in AI, editing or sales to start.",
+  },
+  {
+    video: { label: "FAQ 3 · How fast can you earn", wistia: "ymw6pwchu8" },
+    title: "How fast can you earn",
+    body: "A realistic timeline from day one to your first paid project.",
+  },
+  {
+    video: { label: "FAQ 4 · Skills you will learn", wistia: "qyoskg0qtv" },
+    title: "The skills you'll learn",
+    body: "What you'll be able to make, pitch and deliver by the end.",
+  },
+  {
+    video: { label: "FAQ 5 · What client placement means", wistia: "slo8jq7nnb" },
+    title: "What client placement means",
+    body: "What we mean when we say we hand you a real paying client.",
+  },
+  {
+    video: { label: "FAQ 6 · What to prepare", wistia: "2pei1v4uwe" },
+    title: "What to prepare for the call",
+    body: "The few things to have ready so the call is worth your time.",
+  },
+];
+
+export const RESULTS: { tag: string; video: VideoSlot; body: string }[] = [
+  {
+    tag: "The big win",
+    video: { label: "Interview · best student result" },
+    body: "[NAME, starting point, result, timeframe]",
+  },
+  {
+    tag: "The typical result",
+    video: { label: "Interview · an average student" },
+    body: "[NAME, starting point, result, timeframe]",
+  },
+  {
+    tag: "When it went slower",
+    video: { label: "Interview · a student who took longer" },
+    body: "[NAME, what happened, what they still got from it]",
+  },
+];
+
+export const PROOF = [
+  { title: "Refund rate", body: "[Payment processor screenshot: disputes and refunds]" },
+  { title: "Brand clients", body: "[Client logos, with their sign-off]" },
+  { title: "Public reviews", body: "[Link to where students post unprompted]" },
+] as const;
+
+export const HOW_IT_WORKS = [
+  {
+    k: "What you do",
+    v: "The calls, the portfolio work, the outreach plan and your recorded sales calls, for 90 days.",
+  },
+  {
+    k: "What we do",
+    v: "On day 90, introduce you to a brand for a paid project worth at least [MINIMUM PROJECT VALUE].",
+  },
+  {
+    k: "Why we can",
+    v: "The studio sells campaigns to brands every month. [HOW HANDOVER CLIENTS ARE SOURCED]",
+  },
+  {
+    k: "If we can't deliver on time",
+    v: "[WHAT HAPPENS, written into your agreement]",
+  },
+] as const;
+
+export const BEFORE_CALL = [
+  {
+    title: "Watch the videos above",
+    body: "Cost and the handover first. Bring whatever is still unclear.",
+  },
+  {
+    title: "Send your three best pieces",
+    body: "Reply to the confirmation email with links. Lorenzo reviews them first.",
+  },
+  {
+    title: "Bring your decision-maker",
+    body: "If a partner or parent has a say, have them on the call.",
+  },
+] as const;

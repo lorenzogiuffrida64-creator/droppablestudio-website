@@ -10,7 +10,7 @@ import {
   type CtaPlacement,
 } from "@/config/school";
 import type { FaqItem } from "@/config/school-page";
-import { track, readUtms } from "@/lib/track";
+import { track } from "@/lib/track";
 
 /* ---------- the one checkout: Skool, same tab, UTM per placement ---------- */
 export function SkoolCta({
@@ -126,14 +126,6 @@ export function StickyCta() {
       </SkoolCta>
     </div>
   );
-}
-
-/* page_view with UTMs, once per load */
-export function PageView() {
-  useEffect(() => {
-    track("page_view", { page: "school", ...readUtms() });
-  }, []);
-  return null;
 }
 
 /* native <details> accordion; opening one sends faq_open with its id */

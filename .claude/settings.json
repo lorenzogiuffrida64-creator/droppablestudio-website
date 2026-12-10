@@ -85,7 +85,9 @@
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3210/preorder)",
       "Bash(echo \"=== tsc exit: $? ===\")",
       "ClaudeInChromeDomain(vercel.com)",
-      "mcp__claude-in-chrome__tabs_context_mcp"
+      "mcp__claude-in-chrome__tabs_context_mcp",
+      "ClaudeInChromeDomain(droppablestudio.wistia.com)",
+      "ClaudeInChromeDomain(localhost:3000)"
     ],
     "additionalDirectories": [
       "/Users/lollo/Library/Caches/ms-playwright-mcp/mcp-chrome-6127ba8"

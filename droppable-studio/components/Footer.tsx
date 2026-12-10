@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LINKS } from "@/config/links";
+import { TRACKING_ON } from "@/config/features";
 
 const WORDMARK = "Droppable";
 
@@ -47,6 +48,16 @@ export default function Footer() {
       <div className="wrap">
         <div className="foot-base">
           <span>© 2026 Droppable Studio · Rendered by AI, directed by humans</span>
+          {TRACKING_ON && (
+          <nav className="foot-legal" aria-label="Legal">
+            <Link href="/privacy-policy">Privacy</Link>
+            <Link href="/cookie-policy">Cookies</Link>
+            {/* handled by public/ds.js: reopens the cookie choices */}
+            <button type="button" data-ds-consent>
+              Cookie settings
+            </button>
+          </nav>
+          )}
           <div className="foot-socials">
             <a
               href={LINKS.instagram}

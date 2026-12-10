@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Vault · Droppable Studio</title>
+<meta name="description" content="Every free AI visuals guide from Droppable Studio, in one place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0a; --panel:#131313; --line:#262626; --text:#f2f2f0; --muted:#8f8f8a;
+    --accent:#e8ff59; --accent-ink:#0a0a0a; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+  .brand{font-weight:600;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+  .count{font-size:12px;color:var(--muted)}
+
+  .hero{padding:48px 0 36px;text-align:center}
+  .eyebrow{display:inline-block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+  h1{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(40px,8vw,76px);line-height:1;letter-spacing:-.01em}
+  h1 em{font-style:italic;color:var(--accent)}
+  .sub{color:var(--muted);max-width:520px;margin:18px auto 0;font-size:17px}
+
+  /* Requested guide card */
+  .requested{max-width:560px;margin:30px auto 0;border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);display:flex;gap:16px;padding:14px;align-items:center;text-align:left}
+  .requested[hidden]{display:none}
+  .requested img{width:76px;height:76px;object-fit:cover;border-radius:10px;flex-shrink:0;background:#222}
+  .requested small{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+  .requested strong{display:block;font-size:17px;font-weight:600;margin-top:2px}
+
+  /* Gate */
+  .gate{max-width:560px;margin:22px auto 0}
+  form{display:flex;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px}
+  input[type=email]{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font:inherit;padding:0 16px}
+  input[type=email]::placeholder{color:#5e5e5a}
+  button,.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;font:600 15px Inter,sans-serif;padding:14px 22px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  button:disabled{opacity:.6;cursor:wait}
+  .consent{font-size:12.5px;color:var(--muted);margin-top:12px;text-align:center}
+  .consent a{color:var(--text)}
+  .error{color:#ff7a7a;font-size:14px;text-align:center;margin-top:10px;min-height:1em}
+
+  .unlocked-msg{display:none;text-align:center;margin-top:26px}
+  .unlocked-msg .btn{font-size:16px;padding:16px 28px}
+  .unlocked-msg p{color:var(--muted);font-size:14px;margin-top:12px}
+
+  /* Library */
+  .lib-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:56px 0 18px;border-top:1px solid var(--line);padding-top:28px}
+  h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:34px}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{background:transparent;color:var(--muted);border:1px solid var(--line);padding:7px 14px;font-weight:500;font-size:13px}
+  .chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding-bottom:40px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;text-decoration:none;transition:border-color .2s,transform .2s;position:relative}
+  .card .thumb{aspect-ratio:4/5;background:#1c1c1c center/cover no-repeat;transition:filter .4s}
+  .card .meta{padding:12px 14px 14px}
+  .card .cat{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+  .card .title{font-weight:600;font-size:15px;margin-top:3px;line-height:1.3}
+  .card .new{position:absolute;top:10px;left:10px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px}
+  .card .lock{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);border-radius:999px;width:30px;height:30px;display:grid;place-items:center;font-size:14px}
+  body:not(.is-unlocked) .card .thumb{filter:blur(7px) brightness(.55)}
+  body:not(.is-unlocked) .card{cursor:pointer}
+  body.is-unlocked .card .lock{display:none}
+  body.is-unlocked .card:hover{border-color:#555;transform:translateY(-2px)}
+  .card.highlight{border-color:var(--accent)}
+
+  .skool{border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin:10px 0 50px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:linear-gradient(120deg,#151515,#0f0f0f)}
+  .skool h3{font-family:"Instrument Serif",serif;font-weight:400;font-size:28px}
+  .skool p{color:var(--muted);font-size:15px;margin-top:4px}
+  .skool .btn{background:var(--text)}
+
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  @media (max-width:520px){
+    form{flex-direction:column;border-radius:var(--radius)}
+    input[type=email]{padding:14px 12px}
+    button{justify-content:center}
+    .hero{padding-top:28px}
+    .grid{grid-template-columns:1fr 1fr;gap:10px}
+    .card .meta{padding:10px}
+    .card .title{font-size:13.5px}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand">Droppable Studio</div>
+    <div class="count" id="count"></div>
+  </header>
+
+  <section class="hero">
+    <span class="eyebrow" id="eyebrow">The Vault · Free guides</span>
+    <h1 id="headline">Every guide I've ever posted. <em>One place.</em></h1>
+    <p class="sub" id="sub">The exact workflows, prompts and tools behind my AI visuals. Enter your email once and you get all of them, plus every new one first.</p>
+
+    <div id="requested" class="requested" hidden></div>
+
+    <div class="gate" id="gate">
+      <form id="form" novalidate>
+        <input type="email" id="email" name="email" placeholder="your@email.com" autocomplete="email" required>
+        <button type="submit" id="submit">Unlock the guides →</button>
+      </form>
+      <p class="consent">By unlocking you'll also get my newsletter (about one email a week). Unsubscribe anytime. <a href="#" id="privacy">Privacy policy</a></p>
+      <p class="error" id="error"></p>
+    </div>
+
+    <div class="unlocked-msg" id="unlocked">
+      <a class="btn" id="open-requested" href="#" target="_blank" rel="noopener">Open your guide →</a>
+      <p>You're in. Every guide below is now unlocked. Check your inbox for a welcome email.</p>
+    </div>
+  </section>
+
+  <div class="lib-head">
+    <h2>The library</h2>
+    <div class="filters" id="filters"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <section class="skool">
+    <div>
+      <h3>Want to go further than the guides?</h3>
+      <p>Full courses, live breakdowns and a community of AI creators.</p>
+    </div>
+    <a class="btn" id="skool-link" href="#" target="_blank" rel="noopener">Join the Masterclass →</a>
+  </section>
+
+  <footer>
+    <span>© <span id="year"></span> Droppable Studio</span>
+    <span><a href="#" id="privacy2">Privacy</a></span>
+  </footer>
+</div>
+
+<script>
+/* =====================================================================
+   SETTINGS: edit this block
+   ===================================================================== */
+const CONFIG = {
+  // From Kit: Settings → Developer → API key (the public "v3 API Key", NOT the secret).
+  kitApiKey: "",
+  // From Kit: Grow → Landing Pages & Forms → your form; the number in its URL.
+  kitFormId: "",
+  skoolUrl: "https://www.skool.com/droppablestudio-ai-school-7941",
+  privacyUrl: "#",
+  newDays: 14, // guides added in the last N days get a "New" badge
+};
+
+/* Add one entry per guide. "keyword" = the ManyChat comment keyword (lowercase).
+   "tagId" (optional) = Kit tag ID, so you know which guide brought each subscriber.
+   Newest first. */
+const GUIDES = [
+  { keyword:"cinema",  title:"Cinematic AI shots, start to finish", category:"Video",   url:"https://example.com/guide-cinema.pdf",  image:"https://picsum.photos/seed/cinema/600/750",  date:"2026-12-05", tagId:"" },
+  { keyword:"soul",    title:"Consistent characters with Soul",      category:"Images",  url:"https://example.com/guide-soul.pdf",    image:"https://picsum.photos/seed/soul/600/750",    date:"2026-11-28", tagId:"" },
+  { keyword:"seedance",title:"The Seedance prompt framework",        category:"Video",   url:"https://example.com/guide-seedance.pdf",image:"https://picsum.photos/seed/seed/600/750",    date:"2026-11-20", tagId:"" },
+  { keyword:"fashion", title:"AI fashion editorials",                category:"Images",  url:"https://example.com/guide-fashion.pdf", image:"https://picsum.photos/seed/fashion/600/750", date:"2026-11-10", tagId:"" },
+  { keyword:"edit",    title:"Kinetic editing in DaVinci",           category:"Editing", url:"https://example.com/guide-edit.pdf",    image:"https://picsum.photos/seed/edit/600/750",    date:"2026-10-30", tagId:"" },
+  { keyword:"brand",   title:"Building a brand kit with AI",         category:"Branding",url:"https://example.com/guide-brand.pdf",   image:"https://picsum.photos/seed/brand/600/750",   date:"2026-10-18", tagId:"" },
+];
+/* ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const STORE = "dv_unlocked";
+const params = new URLSearchParams(location.search);
+const wanted = (params.get("g") || "").toLowerCase().trim();
+const requested = GUIDES.find(g => g.keyword === wanted);
+const store = { get(){ try { return localStorage.getItem(STORE); } catch(e){ return null; } }, set(){ try { localStorage.setItem(STORE,"1"); } catch(e){} } };
+let unlocked = store.get() === "1";
+let activeCat = "All";
+
+$("year").textContent = new Date().getFullYear();
+$("count").textContent = GUIDES.length + " guides";
+$("skool-link").href = CONFIG.skoolUrl;
+$("privacy").href = $("privacy2").href = CONFIG.privacyUrl;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isNew = g => (Date.now() - new Date(g.date)) / 864e5 <= CONFIG.newDays;
+
+// Hero text when someone arrives from a specific guide link
+if (requested) {
+  $("eyebrow").textContent = "Your guide is ready";
+  $("headline").innerHTML = "Unlock your guide <em>plus " + (GUIDES.length - 1) + " more.</em>";
+  $("sub").textContent = "Enter your email and the guide opens instantly. You also get every guide I've posted before, and every new one first.";
+  const r = $("requested");
+  r.hidden = false;
+  r.innerHTML = '<img src="' + esc(requested.image) + '" alt=""><div><small>You asked for</small><strong>' + esc(requested.title) + '</strong></div>';
+  $("open-requested").href = requested.url;
+} else {
+  $("open-requested").style.display = "none";
+}
+
+function renderFilters(){
+  const cats = ["All", ...new Set(GUIDES.map(g => g.category))];
+  $("filters").innerHTML = cats.map(c => '<button class="chip' + (c === activeCat ? " on" : "") + '" data-c="' + esc(c) + '">' + esc(c) + '</button>').join("");
+  $("filters").querySelectorAll(".chip").forEach(b => b.onclick = () => { activeCat = b.dataset.c; renderFilters(); renderGrid(); });
+}
+
+function renderGrid(){
+  const list = GUIDES.filter(g => activeCat === "All" || g.category === activeCat);
+  $("grid").innerHTML = list.map(g =>
+    '<a class="card' + (g === requested ? " highlight" : "") + '" ' + (unlocked ? 'href="' + esc(g.url) + '" target="_blank" rel="noopener"' : 'data-locked') + '>' +
+      (isNew(g) ? '<span class="new">New</span>' : '') +
+      '<span class="lock">🔒</span>' +
+      '<div class="thumb" style="background-image:url(\'' + esc(g.image) + '\')"></div>' +
+      '<div class="meta"><div class="cat">' + esc(g.category) + '</div><div class="title">' + esc(g.title) + '</div></div>' +
+    '</a>').join("");
+  $("grid").querySelectorAll("[data-locked]").forEach(c => c.onclick = () => {
+    window.scrollTo({top:0, behavior:"smooth"});
+    setTimeout(() => $("email").focus(), 400);
+  });
+}
+
+function applyUnlocked(){
+  document.body.classList.add("is-unlocked");
+  $("gate").style.display = "none";
+  $("unlocked").style.display = "block";
+  renderGrid();
+}
+
+async function subscribe(email){
+  if (!CONFIG.kitApiKey || !CONFIG.kitFormId) { console.warn("Kit not configured: demo mode, email not saved."); return; }
+  const body = { api_key: CONFIG.kitApiKey, email };
+  const tags = [requested && requested.tagId].filter(Boolean);
+  if (tags.length) body.tags = tags.map(Number);
+  const res = await fetch("https://api.convertkit.com/v3/forms/" + encodeURIComponent(CONFIG.kitFormId) + "/subscribe", {
+    method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" }, body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error("Kit error " + res.status);
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("email").value.trim();
+  $("error").textContent = "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $("error").textContent = "That email doesn't look right. Check it and try again."; return; }
+  const btn = $("submit");
+  btn.disabled = true; btn.textContent = "Unlocking…";
+  try {
+    await subscribe(email);
+    store.set();
+    unlocked = true;
+    applyUnlocked();
+  } catch (err) {
+    console.error(err);
+    $("error").textContent = "Something went wrong. Please try again in a moment.";
+  } finally {
+    btn.disabled = false; btn.textContent = "Unlock the guides →";
+  }
+});
+
+renderFilters();
+renderGrid();
+if (unlocked) applyUnlocked();
+</script>
+</body>
+</html>

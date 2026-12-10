@@ -1,0 +1,137 @@
+/**
+ * The audit report — one JSON document per period, computed in SQL by
+ * audit_period() / audit_report() (supabase/migrations/001_tracking.sql).
+ * Shared by the /admin dashboard and the weekly / monthly email.
+ */
+import "server-only";
+import { dbRpc } from "@/lib/db";
+
+export type Named<K extends string> = Record<K, string> & Record<string, string | number>;
+
+export type Lead = {
+  created_at: string;
+  status: "partial" | "submitted" | "booked";
+  type: string | null;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  company: string | null;
+  website: string | null;
+  social: string | null;
+  industry: string | null;
+  urgency: string | null;
+  start: string | null;
+  call_at: string | null;
+  last_step: string | null;
+  source: string;
+  country: string | null;
+};
+
+export type Precall = {
+  email: string;
+  name: string | null;
+  visits: number;
+  last_visit: string;
+  main_video_pct: number;
+  videos: Record<string, number>;
+  added_to_calendar: boolean;
+  max_scroll: number | null;
+};
+
+export type Report = {
+  from: string;
+  to: string;
+  totals: {
+    pageviews: number;
+    visitors: number;
+    sessions: number;
+    anonymous_pageviews: number;
+    avg_active_s: number | null;
+    leads_submitted: number;
+    leads_booked: number;
+    leads_partial: number;
+    form_starts: number;
+    precall_visits: number;
+  };
+  by_day: { day: string; pageviews: number; form_starts: number; submits: number }[];
+  funnel: { label: string; n: number }[];
+  form_steps: {
+    step: number;
+    name: string;
+    views: number;
+    completes: number;
+    avg_s: number | null;
+    errors: number;
+    stopped_here: number;
+  }[];
+  form_answers: { question: string; answer: string; n: number }[];
+  top_pages: { path: string; views: number; visitors: number }[];
+  sources: { source: string; views: number; visitors: number }[];
+  campaigns: { campaign: string; views: number }[];
+  countries: { country: string; views: number }[];
+  devices: { device: string; views: number }[];
+  clicks: { label: string; path: string; n: number }[];
+  videos: { video: string; path: string; plays: number; reached_50: number; finished: number }[];
+  scroll: { path: string; views: number; r50: number; r100: number }[];
+  leads: Lead[];
+  lead_breakdown: Record<"industry" | "urgency" | "start" | "source", Record<string, number>>;
+  precall: Precall[];
+  precall_anonymous: {
+    visits: number;
+    main_video_plays: number;
+    main_video_finished: number;
+    calendar_clicks: number;
+  };
+  consent: { all: number; analytics_only: number; rejected: number };
+  errors: { msg: string; path: string; n: number }[];
+};
+
+export type Audit = { period: "week" | "month"; current: Report; previous: Report };
+
+export async function getAudit(period: "week" | "month", offset: number) {
+  return dbRpc<Audit>("audit_period", { p_period: period, p_offset: offset });
+}
+
+/* ---------- formatting shared by the dashboard and the email ---------- */
+
+const TZ = "Europe/Rome";
+
+export function rangeLabel(r: Pick<Report, "from" | "to">) {
+  const f = new Date(r.from);
+  const t = new Date(new Date(r.to).getTime() - 1);
+  const fmt = (d: Date, year: boolean) =>
+    d.toLocaleDateString("en-GB", {
+      timeZone: TZ,
+      day: "numeric",
+      month: "short",
+      ...(year ? { year: "numeric" } : {}),
+    });
+  return `${fmt(f, false)} – ${fmt(t, true)}`;
+}
+
+export function dateTime(iso: string | null) {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleString("en-GB", {
+    timeZone: TZ,
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/** "+12%" / "−30%" / "new" / "—" versus the previous period */
+export function delta(now: number, before: number) {
+  if (!before && !now) return { text: "—", dir: 0 };
+  if (!before) return { text: "new", dir: 1 };
+  const pct = Math.round(((now - before) / before) * 100);
+  if (pct === 0) return { text: "±0%", dir: 0 };
+  return { text: `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`, dir: pct > 0 ? 1 : -1 };
+}
+
+export const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "—");
+
+/** the step where most unfinished fills stopped */
+export function worstStep(r: Report) {
+  return [...r.form_steps].sort((a, b) => b.stopped_here - a.stopped_here)[0];
+}
