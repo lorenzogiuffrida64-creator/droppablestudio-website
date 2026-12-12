@@ -5,7 +5,7 @@
  */
 export const LEGAL = {
   controller: "Lorenzo Giuffrida, trading as Droppable Studio",
-  email: "lorenzogiuffrida64@gmail.com",
+  email: "lorenzo@droppablestudio.com",
   address: "",
   vat: "",
   /* bump together with POLICY_VERSION in public/ds.js: changing it asks

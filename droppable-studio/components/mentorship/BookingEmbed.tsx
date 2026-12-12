@@ -45,7 +45,7 @@ export default function BookingEmbed() {
   /* the iframe needs the page's hostname, so it mounts client-side only */
   if (!host) return <div className="mt-book mt-book-frame" aria-busy="true" />;
 
-  const src = `${BOOKING_URL}${BOOKING_URL.includes("?") ? "&" : "?"}embed_type=Inline&hide_gdpr_banner=1&background_color=cfd7c7&text_color=1b2c40&primary_color=355070&embed_domain=${host}`;
+  const src = `${BOOKING_URL}${BOOKING_URL.includes("?") ? "&" : "?"}embed_type=Inline&background_color=cfd7c7&text_color=1b2c40&primary_color=355070&embed_domain=${host}`;
 
   return (
     <div className="mt-book">

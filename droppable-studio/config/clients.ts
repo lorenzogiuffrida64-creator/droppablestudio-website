@@ -20,14 +20,15 @@ export type Client = {
 // optical height. Square icons get a small minimum so they don't look cramped.
 export const CLIENTS: Client[] = [
   { name: "InVideo", logo: "/logos/invideo.svg", width: 135 },
-  { name: "House of Garments", logo: "/logos/houseofgarments.png", width: 140 },
+  { name: "Maru Mori", logo: "/logos/marumori.png", width: 180 },
   { name: "Vemue", logo: "/logos/vemueclo.png", width: 66 },
   { name: "Blueprint", logo: "/logos/blueprint.png", width: 153 },
   { name: "Skygen", logo: "/logos/skygen.svg", width: 30 },
   { name: "Magnesium", logo: "/logos/magnesium.svg", width: 41 },
-  { name: "Freelifeco", logo: "/logos/freelifeco.png", width: 40 },
+  { name: "Fabrizio Romano", logo: "/logos/fabrizioromano.png", width: 230 },
   { name: "Looblet", logo: "/logos/looblet.png", width: 125 },
   { name: "Wearvybes", logo: "/logos/wearvybes.png", width: 28 },
   { name: "Arcads", logo: "/logos/arcads.svg", width: 137 },
   { name: "Higgsfield", logo: "/logos/higgsfield.svg", width: 28 },
+  { name: "Smart Creators", logo: "/logos/smartcreators.png", width: 34 },
 ];

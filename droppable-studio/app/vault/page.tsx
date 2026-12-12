@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LINKS } from "@/config/links";
+import { SCHOOL_ON } from "@/config/features";
 import { VAULT_GUIDES, findGuide } from "@/config/vault";
 import VaultClient from "@/components/vault/VaultClient";
 import s from "./vault.module.css";
@@ -40,6 +41,7 @@ export default async function VaultPage({
       <main className={s.page}>
         <VaultClient guides={VAULT_GUIDES} requestedKeyword={requested?.keyword ?? null} />
 
+        {SCHOOL_ON && (
         <section className={s.skool}>
           <div>
             <p className="eyebrow">Go further</p>
@@ -55,6 +57,7 @@ export default async function VaultPage({
             See the Masterclass <span className="arr" aria-hidden="true">→</span>
           </Link>
         </section>
+        )}
       </main>
 
       <div className={s.foot} role="contentinfo">

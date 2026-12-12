@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LINKS } from "@/config/links";
+import { SCHOOL_ON } from "@/config/features";
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -23,7 +24,11 @@ export default function Nav() {
       <nav className="nav-links" aria-label="Main">
         <a href="#work">Work</a>
         <a href="#why">Why AI</a>
-        <Link href={LINKS.school}>Academy</Link>
+        {SCHOOL_ON ? (
+          <Link href={LINKS.school}>Academy</Link>
+        ) : (
+          <a href="#academy">Academy</a>
+        )}
       </nav>
       <Link className="btn" href={LINKS.inquiry}>
         Start a project

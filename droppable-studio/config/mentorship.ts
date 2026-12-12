@@ -20,12 +20,11 @@ export type VideoSlot = {
 
 export const HERO = {
   eyebrow: "For AI creatives who can make the work but can't sell it",
-  headline: "Build your AI creative agency inside a working studio.",
-  accent: "On day 90, we hand you a client.",
+  headline: "Build your AI creative agency inside a working studio. On\u00a0day\u00a090,",
+  accent: "we hand you a client.",
   sub: "Watch how Lorenzo and Matteo train you inside the studio, then put a paying client in your hands.",
   video: { label: "Intro film · Lorenzo to camera" } as VideoSlot,
   cta: "Apply now",
-  note: "Two minutes · We read every application",
 };
 
 export const DAYS = [
@@ -48,17 +47,14 @@ export const DAYS = [
 
 export const RECEIPTS: { video: VideoSlot; title: string }[] = [
   {
-    video: { label: "Studio case · campaign + what the brand paid" },
-    title: "[Campaign headline, with the client's sign-off]",
+    // TODO: add `wistia: "<id>"` once the Futuria testimonial is uploaded
+    video: { label: "Student story · Futuria Visual" },
+    title:
+      "How Futuria Visual's owners, Raffaele & Guido went from 0 to €3.8k cash collected",
   },
-  {
-    video: { label: "Student story · first client" },
-    title: "[How NAME went from STARTING POINT to first paid campaign]",
-  },
-  {
-    video: { label: "Student story · handed a client" },
-    title: "[How NAME got placed on a live Droppable brief]",
-  },
+  // Hidden for now, restore when the videos exist:
+  // { video: { label: "Studio case · campaign + what the brand paid" }, title: "[Campaign headline, with the client's sign-off]" },
+  // { video: { label: "Student story · handed a client" }, title: "[How NAME got placed on a live Droppable brief]" },
 ];
 
 export const FIT = {
@@ -78,14 +74,13 @@ export const FIT = {
 
 export const STORY = {
   photo: { label: "Photo · Lorenzo in the studio" } as VideoSlot,
-  title: "Six tries chasing money.",
-  accent: "The seventh worked when I stopped.",
+  title: "Fail leads to success.",
   paras: [
-    "I started at 16 with nothing. A TikTok page with 40k followers and 23 million views paid about $5k, because I had attention and no idea how to sell. Then a failed fitness page, a failed creator agency, and cold calls to sell one $500 website. Broke.",
-    "I posted AI work on a page with zero followers because I liked it. Five months later: 10k followers, first clients, still a freelancer. The same work only sold at $2k to $7k a campaign once I learned positioning and sales. That's my result, not a promise of yours.",
+    "I started working at 16, delivering pizzas for $7/hr. Broke, I understood the potential of online business. I opened several faceless TikTok and YouTube pages, gained over 80k followers and 40+ million views, and sold digital products. But I was making $1–2/mo, because I had no structure and no idea how to sell. Then my fitness coaching page failed. After that I jumped into UGC content creation, and that's where I became a master of content, virality and communication. But I knew it wasn't fulfilling for me, so I asked myself:",
+    "I found the answer in AI content. I started posting AI work on a page with zero followers, just because I liked it. Five months later: 10k followers and my first small clients, but still a freelancer, with the same problem: no structure. Then I met Matteo, a master at teaching, implementing systems and selling AI services. Now I do the same work, but it sells at $2k to $7k a campaign. I went from being just an artist to being a real business owner.",
     "That gap, from artist to agency, is the one you're standing in. This closes it.",
   ],
-  quote: "What would I do for hours, for nothing?",
+  quote: "What do I truly love doing? What would I do for hours, for nothing back?",
 };
 
 export const COMMITMENT = {
@@ -93,11 +88,11 @@ export const COMMITMENT = {
   yourSide: [
     "Show up to the calls",
     "Ship the portfolio work to the studio's standard",
-    "Run the outreach and posting plan: [AGREED WEEKLY VOLUME]",
+    "Run the outreach and posting plan",
     "Submit your recorded sales calls for review",
   ],
-  promise:
-    "Do that, and on day 90 we introduce you to a client for a paid project worth at least [MINIMUM PROJECT VALUE].",
+  promise: "Do that, and on day 90 we introduce you to a client for a paid project worth at least",
+  minimum: "$1,000",
   fine: "A service commitment, not an income promise. What you earn after the introduction depends on the work you deliver.",
 };
 
@@ -186,7 +181,8 @@ export const DECISION: Question = {
 /* The 45-min mentorship call. Leave empty to show a placeholder; paste the
    Calendly event URL (e.g. "https://calendly.com/droppablestudio/mentorship")
    to embed it. Booking a slot sends the visitor to /mentorship/confirmed. */
-export const BOOKING_URL: string = "";
+export const BOOKING_URL: string =
+  "https://calendly.com/droppablestudio/1-1-strategycall?hide_event_type_details=1&hide_gdpr_banner=1";
 
 /* ---------- confirmation (/mentorship/confirmed) ---------- */
 
@@ -231,20 +227,15 @@ export const TOPICS: { video: VideoSlot; title: string; body: string }[] = [
 
 export const RESULTS: { tag: string; video: VideoSlot; body: string }[] = [
   {
-    tag: "The big win",
-    video: { label: "Interview · best student result" },
-    body: "[NAME, starting point, result, timeframe]",
+    tag: "Student story",
+    // TODO: add `wistia: "<id>"` once the Futuria testimonial is uploaded
+    video: { label: "Student story · Futuria Visual" },
+    body: "How Futuria Visual's owners, Raffaele & Guido went from 0 to €3.8k cash collected",
   },
-  {
-    tag: "The typical result",
-    video: { label: "Interview · an average student" },
-    body: "[NAME, starting point, result, timeframe]",
-  },
-  {
-    tag: "When it went slower",
-    video: { label: "Interview · a student who took longer" },
-    body: "[NAME, what happened, what they still got from it]",
-  },
+  // Hidden for now, restore when the interviews exist:
+  // { tag: "The big win", video: { label: "Interview · best student result" }, body: "[NAME, starting point, result, timeframe]" },
+  // { tag: "The typical result", video: { label: "Interview · an average student" }, body: "[NAME, starting point, result, timeframe]" },
+  // { tag: "When it went slower", video: { label: "Interview · a student who took longer" }, body: "[NAME, what happened, what they still got from it]" },
 ];
 
 export const PROOF = [
@@ -260,7 +251,7 @@ export const HOW_IT_WORKS = [
   },
   {
     k: "What we do",
-    v: "On day 90, introduce you to a brand for a paid project worth at least [MINIMUM PROJECT VALUE].",
+    v: "On day 90, introduce you to a brand for a paid project worth at least $1,000.",
   },
   {
     k: "Why we can",

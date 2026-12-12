@@ -4,7 +4,7 @@ import BookingEmbed from "@/components/mentorship/BookingEmbed";
 
 export const metadata: Metadata = {
   title: "Book your call — Droppable Studio mentorship",
-  description: "Pick a time to speak with Matteo about your 90 days.",
+  description: "Pick a time to speak with Matteo and Lorenzo about your 90 days.",
   robots: { index: false, follow: false },
 };
 
@@ -18,7 +18,8 @@ export default function MentorshipBookPage() {
             as="h1"
             eyebrow="Application received"
             title="One step left:"
-            accent="pick a time with Matteo."
+            accent="pick a time with Matteo and Lorenzo."
+            underline="own-line"
           >
             <p className="mt-lede">
               45 minutes. We look at your work, map your 90 days, and tell you

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SCHOOL_ON } from "@/config/features";
 import { StickyCta } from "@/components/school/Client";
 import {
   Hero,
@@ -43,6 +45,7 @@ export const metadata: Metadata = {
 };
 
 export default function SchoolPage() {
+  if (!SCHOOL_ON) notFound();
   return (
     <>
       <header className="m-head">

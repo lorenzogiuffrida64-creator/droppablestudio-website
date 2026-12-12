@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const CONTACT = "lorenzogiuffrida64@gmail.com";
+const CONTACT = "lorenzo@droppablestudio.com";
 
 export default function PrivacyPage() {
   return (

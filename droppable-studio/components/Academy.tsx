@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LINKS } from "@/config/links";
+import { SCHOOL_ON } from "@/config/features";
 import { school, cohortLabel } from "@/config/school";
 import { INSIDE } from "@/config/school-page";
 import { DISCORD, getDiscordMemberCount } from "@/lib/discord";
@@ -28,7 +29,7 @@ export default async function Academy() {
             </p>
           </div>
 
-          <div className="paths">
+          <div className={`paths${SCHOOL_ON ? "" : " single"}`}>
             <div className="path-card rv">
               <span className="tier">
                 Discord — <b>Free</b>
@@ -76,6 +77,7 @@ export default async function Academy() {
               </a>
             </div>
 
+            {SCHOOL_ON && (
             <div className="path-card featured rv d1">
               <span className="launch-bar">
                 <span className="launch-bar-label">Open</span>
@@ -105,6 +107,7 @@ export default async function Academy() {
                 See the school <span className="arr">→</span>
               </Link>
             </div>
+            )}
           </div>
         </div>
       </div>

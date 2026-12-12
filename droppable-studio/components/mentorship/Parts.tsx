@@ -27,27 +27,58 @@ export function MtHead({
   accent,
   children,
   as: H = "h2",
+  underline,
+  oneLine,
 }: {
   eyebrow?: string;
   title: string;
   accent?: string;
   children?: ReactNode;
   as?: "h1" | "h2";
+  underline?: boolean | "own-line"; // drawn underline; "own-line" = italic accent on its own line
+  oneLine?: boolean; // keep the whole title on one line on wide screens
 }) {
   return (
     <div className="mt-sechead">
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-      <H>
+      <H className={oneLine ? "mt-oneline" : undefined}>
         {title}
         {accent && (
           <>
             {" "}
-            <em>{accent}</em>
+            {underline === "own-line" ? (
+              <Scribble italic block>{accent}</Scribble>
+            ) : underline ? (
+              <Scribble>{accent}</Scribble>
+            ) : (
+              <em>{accent}</em>
+            )}
           </>
         )}
       </H>
       {children}
     </div>
+  );
+}
+
+/* text with a hand-drawn, slightly curved underline */
+export function Scribble({
+  children,
+  italic,
+  block,
+}: {
+  children: ReactNode;
+  italic?: boolean;
+  block?: boolean; // sits on its own line, centred
+}) {
+  const Tag = italic ? "em" : "span";
+  return (
+    <Tag className={`mt-scribble${block ? " is-block" : ""}`}>
+      {children}
+      <svg viewBox="0 0 300 18" aria-hidden="true">
+        <path pathLength={1} d="M4 12.5C58 5.5 132 3.6 190 6.2c40 1.8 76 4.6 106 9" />
+      </svg>
+    </Tag>
   );
 }
 

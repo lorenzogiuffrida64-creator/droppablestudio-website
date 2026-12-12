@@ -7,6 +7,7 @@ import {
   MtHead,
   MtHeader,
   MtVideo,
+  Scribble,
 } from "@/components/mentorship/Parts";
 import {
   COMMITMENT,
@@ -41,7 +42,8 @@ export default function MentorshipPage() {
           <div className="wrap">
             <p className="eyebrow mt-center">{HERO.eyebrow}</p>
             <h1>
-              {HERO.headline} <em>{HERO.accent}</em>
+              {HERO.headline}{" "}
+              <Scribble italic block>{HERO.accent}</Scribble>
             </h1>
             <p className="mt-lede">{HERO.sub}</p>
             <div className="mt-hero-media">
@@ -49,7 +51,6 @@ export default function MentorshipPage() {
             </div>
             <div className="mt-hero-cta">
               <ApplyButton>{HERO.cta}</ApplyButton>
-              <p className="mt-note">{HERO.note}</p>
             </div>
           </div>
         </section>
@@ -57,7 +58,7 @@ export default function MentorshipPage() {
         {/* 2 · the 90 days */}
         <section className="mt-section" id="how">
           <div className="wrap">
-            <MtHead eyebrow="The 90 days" title="Direct. Sell." accent="Get handed a client." />
+            <MtHead eyebrow="The 90 days" title="Direct, sell and" accent="get handed a client." underline />
             <ol className="mt-days">
               {DAYS.map((d, i) => (
                 <li
@@ -78,15 +79,15 @@ export default function MentorshipPage() {
           <div className="wrap">
             <MtHead
               eyebrow="The receipts"
-              title="We can hand you clients"
-              accent="because we have them."
+              title="We can hand you clients because we have them."
+              oneLine
             />
           </div>
           <div className="mt-logos">
             <Marquee />
           </div>
           <div className="wrap">
-            <ul className="mt-grid3">
+            <ul className={`mt-grid3${RECEIPTS.length === 1 ? " is-single" : ""}`}>
               {RECEIPTS.map((r, i) => (
                 <li key={r.video.label} className={`mt-receipt rv d${i + 1}`}>
                   <MtVideo slot={r.video} />
@@ -107,7 +108,7 @@ export default function MentorshipPage() {
         {/* 4 · is it for you */}
         <section className="mt-section">
           <div className="wrap">
-            <MtHead eyebrow="Is this for you?" title="Selective," accent="for a reason.">
+            <MtHead eyebrow="Is this for you?" title="Selective," accent="for a reason." underline>
               <p className="mt-lede">We put our name on every creative we introduce to a brand.</p>
             </MtHead>
             <div className="mt-fit">
@@ -140,7 +141,7 @@ export default function MentorshipPage() {
             <div className="mt-story-text rv d1">
               <p className="eyebrow">My story</p>
               <h2>
-                {STORY.title} <em>{STORY.accent}</em>
+                <Scribble>{STORY.title}</Scribble>
               </h2>
               <p>{STORY.paras[0]}</p>
               <blockquote>“{STORY.quote}”</blockquote>
@@ -154,7 +155,7 @@ export default function MentorshipPage() {
         {/* 6 · the commitment */}
         <section className="mt-section">
           <div className="wrap mt-narrow">
-            <MtHead eyebrow="The commitment" title="Do the 90 days." accent="We hand you a client.">
+            <MtHead eyebrow="The commitment" title="Do the 90 days." accent="We hand you a client." underline="own-line">
               <p className="mt-lede">{COMMITMENT.lead}</p>
             </MtHead>
             <div className="mt-card is-hi mt-commit rv">
@@ -164,7 +165,10 @@ export default function MentorshipPage() {
                   <li key={t}>{t}</li>
                 ))}
               </ul>
-              <p className="mt-commit-promise">{COMMITMENT.promise}</p>
+              <p className="mt-commit-promise">
+                {COMMITMENT.promise}{" "}
+                <strong className="mt-shine mt-shine--big">{COMMITMENT.minimum}</strong>
+              </p>
             </div>
             <p className="mt-fine mt-center">{COMMITMENT.fine}</p>
           </div>
@@ -177,6 +181,7 @@ export default function MentorshipPage() {
               eyebrow="Ninety days from now"
               title="You'll be in"
               accent="one of two places."
+              underline
             />
             <div className="mt-fork">
               {FORK.map((f, i) => (
@@ -189,7 +194,6 @@ export default function MentorshipPage() {
             </div>
             <div className="mt-center-row">
               <ApplyButton>Apply for the mentorship</ApplyButton>
-              <p className="mt-note">{HERO.note}</p>
             </div>
           </div>
         </section>

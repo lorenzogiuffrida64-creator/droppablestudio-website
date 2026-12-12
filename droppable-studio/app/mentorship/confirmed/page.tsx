@@ -29,6 +29,7 @@ export default function MentorshipConfirmedPage() {
             eyebrow="Your call is confirmed"
             title="You're booked."
             accent="Lorenzo is expecting you."
+            underline="own-line"
           >
             <p className="mt-lede">
               Watch this video before anything else. It&apos;s 2 minutes and tells
@@ -38,16 +39,12 @@ export default function MentorshipConfirmedPage() {
           <div className="mt-hero-media">
             <MtVideo slot={CONFIRM_VIDEO} />
           </div>
-          <p className="mt-note mt-center">
-            The call link is in your email. The answers to what you&apos;re about
-            to Google are below.
-          </p>
         </section>
 
         {/* 2 · common questions */}
         <section className="mt-section">
           <div className="wrap">
-            <MtHead eyebrow="Common questions" title="Worth knowing" accent="before the call." />
+            <MtHead eyebrow="Common questions" title="Worth knowing" accent="before the call." underline />
             <ul className="mt-grid3">
               {TOPICS.map((t, i) => (
                 <li key={t.title} className={`mt-topic rv d${(i % 3) + 1}`}>
@@ -63,8 +60,8 @@ export default function MentorshipConfirmedPage() {
         {/* 3 · student results */}
         <section className="mt-section mt-dark dark">
           <div className="wrap">
-            <MtHead eyebrow="Student results" title="The full picture," accent="not the highlight reel." />
-            <ul className="mt-grid3">
+            <MtHead eyebrow="Student results" title="The full picture," accent="not the highlight reel." underline />
+            <ul className={`mt-grid3${RESULTS.length === 1 ? " is-single" : ""}`}>
               {RESULTS.map((r, i) => (
                 <li key={r.tag} className={`mt-topic rv d${i + 1}`}>
                   <span className="mt-tag">{r.tag}</span>
@@ -79,7 +76,7 @@ export default function MentorshipConfirmedPage() {
         {/* 4 · check us yourself */}
         <section className="mt-section">
           <div className="wrap">
-            <MtHead eyebrow="Don't take our word for it" title="Check us" accent="yourself." />
+            <MtHead eyebrow="Don't take our word for it" title="Check us" accent="yourself." underline />
             <ul className="mt-grid3">
               {PROOF.map((p, i) => (
                 <li key={p.title} className={`mt-card mt-proof rv d${i + 1}`}>
@@ -98,6 +95,7 @@ export default function MentorshipConfirmedPage() {
               eyebrow="The commitment, in plain terms"
               title="How “we hand you a client”"
               accent="actually works."
+              underline
             />
             <dl className="mt-terms rv">
               {HOW_IT_WORKS.map((r) => (
@@ -117,7 +115,7 @@ export default function MentorshipConfirmedPage() {
         {/* 6 · before the call */}
         <section className="mt-section">
           <div className="wrap">
-            <MtHead title="Three things to do" accent="before the call." />
+            <MtHead title="Three things to do" accent="before the call." underline />
             <ol className="mt-days">
               {BEFORE_CALL.map((s, i) => (
                 <li key={s.title} className={`mt-card rv d${i + 1}`}>

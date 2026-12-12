@@ -26,6 +26,7 @@ const FIELD_ORDER = [
 const REQUIRED = [
   "Full name",
   "Email",
+  "WhatsApp",
   ...QUESTIONS.filter((q) => q.required).map((q) => q.name),
 ];
 

@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import CountryPicker from "@/components/CountryPicker";
+import { isValidDialCode } from "@/config/countryCodes";
 import { BOTTLENECK, DECISION, QUESTIONS, type Question } from "@/config/mentorship";
 
 const isEmail = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
@@ -35,6 +37,7 @@ function Choice({ q, n, error }: { q: Question; n: number; error?: string }) {
 export default function MentorshipForm() {
   const router = useRouter();
   const [errors, setErrors] = useState<Errors>({});
+  const [waCode, setWaCode] = useState("+39");
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -47,6 +50,9 @@ export default function MentorshipForm() {
     const next: Errors = {};
     if (!get("Full name")) next["Full name"] = "Required";
     if (!isEmail(get("Email"))) next["Email"] = "Enter a valid email";
+    if (!isValidDialCode(waCode)) next["WhatsApp"] = "Choose your country";
+    else if (get("WhatsApp number").replace(/\D/g, "").length < 6)
+      next["WhatsApp"] = "Enter your WhatsApp number";
     for (const q of QUESTIONS) if (q.required && !get(q.name)) next[q.name] = "Pick one";
     setErrors(next);
 
@@ -57,6 +63,10 @@ export default function MentorshipForm() {
         ?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+
+    // one line in the email: "WhatsApp: +39 333 123 4567"
+    fd.set("WhatsApp", `${waCode} ${get("WhatsApp number")}`);
+    fd.delete("WhatsApp number");
 
     setSending(true);
     setFailed(false);
@@ -90,9 +100,18 @@ export default function MentorshipForm() {
             <input id="mt-email" name="Email" type="email" autoComplete="email" />
             {errors["Email"] && <p className="field-error">{errors["Email"]}</p>}
           </div>
-          <div className="field">
-            <label htmlFor="mt-phone">WhatsApp<span className="opt">Optional</span></label>
-            <input id="mt-phone" name="WhatsApp" type="tel" autoComplete="tel" placeholder="+39 …" />
+          <div className={`field${errors["WhatsApp"] ? " invalid" : ""}`} data-field="WhatsApp">
+            <label htmlFor="mt-phone">WhatsApp<span className="req">*</span></label>
+            <div className="phone-row">
+              <CountryPicker
+                id="mt-phone-code"
+                value={waCode}
+                onChange={setWaCode}
+                invalid={!!errors["WhatsApp"]}
+              />
+              <input id="mt-phone" name="WhatsApp number" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="333 123 4567" />
+            </div>
+            {errors["WhatsApp"] && <p className="field-error">{errors["WhatsApp"]}</p>}
           </div>
           <div className="field">
             <label htmlFor="mt-portfolio">Instagram or portfolio<span className="opt">Optional</span></label>

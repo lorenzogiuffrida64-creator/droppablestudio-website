@@ -10,3 +10,11 @@
  * public/thank-you-confirmation/index.html.
  */
 export const TRACKING_ON = process.env.NEXT_PUBLIC_TRACKING === "on";
+
+/**
+ * The /school sales page. OFF = /school answers 404 and every link to it is
+ * hidden (Nav "Academy" points to the home Academy section instead, the hero
+ * "AI school" button, the home Skool card and the vault "Go further" block
+ * drop out). Flip to true to bring it all back.
+ */
+export const SCHOOL_ON = false;

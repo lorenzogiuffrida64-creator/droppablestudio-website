@@ -1,6 +1,7 @@
 import Link from "next/link";
 import TypeLine from "@/components/TypeLine";
 import { LINKS } from "@/config/links";
+import { SCHOOL_ON } from "@/config/features";
 
 export default function Hero() {
   return (
@@ -18,9 +19,11 @@ export default function Hero() {
           <Link className="btn" href={LINKS.inquiry}>
             Start a project <span className="arr">→</span>
           </Link>
-          <Link className="btn ghost" href={LINKS.school}>
-            AI school <span className="arr">→</span>
-          </Link>
+          {SCHOOL_ON && (
+            <Link className="btn ghost" href={LINKS.school}>
+              AI school <span className="arr">→</span>
+            </Link>
+          )}
         </div>
       </div>
     </section>
