@@ -24,7 +24,7 @@ export const HERO = {
   headline: "Build your AI creative agency inside a working studio. On\u00a0day\u00a090,",
   accent: "we hand you a client.",
   sub: "Watch how Lorenzo and Matteo train you inside the studio, then put a paying client in your hands.",
-  video: { label: "Intro film · Lorenzo to camera", wistia: "5zpsj7oc1m" } as VideoSlot,
+  video: { label: "Intro film · Lorenzo to camera", wistia: "5zpsj7oc1m", poster: "/thumbnails/intro-film.jpg" } as VideoSlot,
   cta: "Apply now",
 };
 
@@ -48,7 +48,7 @@ export const DAYS = [
 
 export const RECEIPTS: { video: VideoSlot; title: string }[] = [
   {
-    video: { label: "Student story · Futuria Visual", wistia: "lyy8394ice" },
+    video: { label: "Student story · Futuria Visual", wistia: "lyy8394ice", poster: "/thumbnails/futuria-visual-story.jpg" },
     title:
       "How Futuria Visual's owners, Raffaele & Guido went from 0 to €3.8k cash collected",
   },
@@ -193,37 +193,37 @@ export const BOOKING_URL: string =
 /* the Urgency video — Lorenzo alone, ~3 min: why this call should happen now */
 export const CONFIRM_VIDEO: VideoSlot = {
   label: "Urgency video · Lorenzo · 2 min",
-  wistia: "l2yhyq1hwl",
+  wistia: "l2yhyq1hwl", poster: "/thumbnails/urgency-video.jpg",
 };
 
 export const TOPICS: { video: VideoSlot; title: string; body: string }[] = [
   {
-    video: { label: "FAQ 1 · What happens on the call", wistia: "elb7ywgobj" },
+    video: { label: "FAQ 1 · What happens on the call", wistia: "elb7ywgobj", poster: "/thumbnails/faq-1-what-happens-on-the-call.jpg" },
     title: "What happens on the call",
     body: "How the 45 minutes go, who you'll speak with, and what we decide together.",
   },
   {
-    video: { label: "FAQ 2 · Not experienced enough", wistia: "oc9yf5vwpo" },
+    video: { label: "FAQ 2 · Not experienced enough", wistia: "oc9yf5vwpo", poster: "/thumbnails/faq-2-not-experienced-enough.jpg" },
     title: "\u201cI'm not experienced enough\u201d",
     body: "Why you don't need a background in AI, editing or sales to start.",
   },
   {
-    video: { label: "FAQ 3 · How fast can you earn", wistia: "ymw6pwchu8" },
+    video: { label: "FAQ 3 · How fast can you earn", wistia: "ymw6pwchu8", poster: "/thumbnails/faq-3-how-fast-can-you-earn.jpg" },
     title: "How fast can you earn",
     body: "A realistic timeline from day one to your first paid project.",
   },
   {
-    video: { label: "FAQ 4 · Skills you will learn", wistia: "qyoskg0qtv" },
+    video: { label: "FAQ 4 · Skills you will learn", wistia: "qyoskg0qtv", poster: "/thumbnails/faq-4-skills-you-will-learn.jpg" },
     title: "The skills you'll learn",
     body: "What you'll be able to make, pitch and deliver by the end.",
   },
   {
-    video: { label: "FAQ 5 · What client placement means", wistia: "slo8jq7nnb" },
+    video: { label: "FAQ 5 · What client placement means", wistia: "slo8jq7nnb", poster: "/thumbnails/faq-5-what-client-placement-means.jpg" },
     title: "What client placement means",
     body: "What we mean when we say we hand you a real paying client.",
   },
   {
-    video: { label: "FAQ 6 · What to prepare", wistia: "2pei1v4uwe" },
+    video: { label: "FAQ 6 · What to prepare", wistia: "2pei1v4uwe", poster: "/thumbnails/faq-6-what-to-prepare.jpg" },
     title: "What to prepare for the call",
     body: "The few things to have ready so the call is worth your time.",
   },
@@ -232,7 +232,7 @@ export const TOPICS: { video: VideoSlot; title: string; body: string }[] = [
 export const RESULTS: { tag: string; video: VideoSlot; body: string }[] = [
   {
     tag: "Student story",
-    video: { label: "Student story · Futuria Visual", wistia: "lyy8394ice" },
+    video: { label: "Student story · Futuria Visual", wistia: "lyy8394ice", poster: "/thumbnails/futuria-visual-story.jpg" },
     body: "How Futuria Visual's owners, Raffaele & Guido went from 0 to €3.8k cash collected",
   },
   // Hidden for now, restore when the interviews exist:

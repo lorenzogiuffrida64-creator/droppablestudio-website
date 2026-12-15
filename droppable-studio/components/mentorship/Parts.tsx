@@ -97,7 +97,9 @@ export function MtVideo({
     return (
       <div className={cls}>
         <iframe
-          src={`https://fast.wistia.net/embed/iframe/${slot.wistia}?seo=true&videoFoam=false&playerColor=355070`}
+          src={`https://fast.wistia.net/embed/iframe/${slot.wistia}?seo=true&videoFoam=false&playerColor=355070${
+            slot.poster ? `&stillUrl=${encodeURIComponent(`https://www.droppablestudio.com${slot.poster}`)}` : ""
+          }`}
           title={slot.label}
           allow="autoplay; fullscreen; picture-in-picture"
           allowFullScreen
