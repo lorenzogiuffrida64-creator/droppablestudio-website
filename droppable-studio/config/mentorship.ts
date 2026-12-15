@@ -23,7 +23,7 @@ export const HERO = {
   headline: "Build your AI creative agency inside a working studio. On\u00a0day\u00a090,",
   accent: "we hand you a client.",
   sub: "Watch how Lorenzo and Matteo train you inside the studio, then put a paying client in your hands.",
-  video: { label: "Intro film · Lorenzo to camera" } as VideoSlot,
+  video: { label: "Intro film · Lorenzo to camera", wistia: "5zpsj7oc1m" } as VideoSlot,
   cta: "Apply now",
 };
 
@@ -47,8 +47,7 @@ export const DAYS = [
 
 export const RECEIPTS: { video: VideoSlot; title: string }[] = [
   {
-    // TODO: add `wistia: "<id>"` once the Futuria testimonial is uploaded
-    video: { label: "Student story · Futuria Visual" },
+    video: { label: "Student story · Futuria Visual", wistia: "lyy8394ice" },
     title:
       "How Futuria Visual's owners, Raffaele & Guido went from 0 to €3.8k cash collected",
   },
@@ -228,8 +227,7 @@ export const TOPICS: { video: VideoSlot; title: string; body: string }[] = [
 export const RESULTS: { tag: string; video: VideoSlot; body: string }[] = [
   {
     tag: "Student story",
-    // TODO: add `wistia: "<id>"` once the Futuria testimonial is uploaded
-    video: { label: "Student story · Futuria Visual" },
+    video: { label: "Student story · Futuria Visual", wistia: "lyy8394ice" },
     body: "How Futuria Visual's owners, Raffaele & Guido went from 0 to €3.8k cash collected",
   },
   // Hidden for now, restore when the interviews exist:

@@ -89,7 +89,8 @@
       "ClaudeInChromeDomain(droppablestudio.wistia.com)",
       "ClaudeInChromeDomain(localhost:3000)",
       "mcp__claude-in-chrome__tabs_create_mcp",
-      "ClaudeInChromeDomain(calendly.com)"
+      "ClaudeInChromeDomain(calendly.com)",
+      "ClaudeInChromeDomain(app.wistia.com)"
     ],
     "additionalDirectories": [
       "/Users/lollo/Library/Caches/ms-playwright-mcp/mcp-chrome-6127ba8"
