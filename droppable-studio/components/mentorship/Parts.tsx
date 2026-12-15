@@ -110,7 +110,14 @@ export function MtVideo({
     return (
       <div className={cls}>
         {photo ? (
-          <img src={slot.src} alt={slot.label} loading="lazy" decoding="async" />
+          <img
+            src={slot.src}
+            srcSet={slot.srcSet}
+            sizes="(max-width: 900px) 92vw, 560px"
+            alt={slot.label}
+            loading="lazy"
+            decoding="async"
+          />
         ) : (
           <video
             src={slot.src}

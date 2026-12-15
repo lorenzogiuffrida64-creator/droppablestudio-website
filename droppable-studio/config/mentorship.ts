@@ -13,6 +13,7 @@ export type VideoSlot = {
   label: string; // what goes here — shown on the placeholder, used as the aria-label
   src?: string;
   poster?: string;
+  srcSet?: string; // photos only: responsive sources
   wistia?: string; // Wistia media id (the 10 characters after /medias/)
 };
 
@@ -72,7 +73,11 @@ export const FIT = {
 };
 
 export const STORY = {
-  photo: { label: "Photo · Lorenzo in the studio" } as VideoSlot,
+  photo: {
+    label: "Lorenzo, Droppable Studio founder, working on his laptop outdoors at sunset",
+    src: "/mentorship/lorenzo-1400.webp",
+    srcSet: "/mentorship/lorenzo-800.webp 800w, /mentorship/lorenzo-1400.webp 1400w",
+  } as VideoSlot,
   title: "Fail leads to success.",
   paras: [
     "I started working at 16, delivering pizzas for $7/hr. Broke, I understood the potential of online business. I opened several faceless TikTok and YouTube pages, gained over 80k followers and 40+ million views, and sold digital products. But I was making $1–2/mo, because I had no structure and no idea how to sell. Then my fitness coaching page failed. After that I jumped into UGC content creation, and that's where I became a master of content, virality and communication. But I knew it wasn't fulfilling for me, so I asked myself:",
