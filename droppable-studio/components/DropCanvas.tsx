@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import * as THREE from "three";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 /* path waypoints: the drop guides you down the funnel. `p` is page scroll
    progress (0–1). Keys past the hero carry an `at` anchor instead, resolved at
@@ -243,8 +244,20 @@ export default function DropCanvas() {
     camera.position.z = 6;
 
     const isMobile = window.innerWidth < 720;
-    const detail = isMobile ? 4 : 5;
-    const geo = new THREE.IcosahedronGeometry(1, detail);
+    /* three ≥ r125 builds polyhedra non-indexed (every triangle owns its own
+       vertices) and `detail` is now edge segments, not recursive splits. So:
+       segments chosen to match the old recursive detail 4 / 5 density, and
+       vertices welded so computeVertexNormals() averages across faces —
+       without the weld every face gets its own normal and the drop renders
+       faceted instead of liquid. uv/normal are dropped first so seam
+       vertices (same position, different uv) weld too. */
+    const segments = isMobile ? 12 : 24;
+    const raw = new THREE.IcosahedronGeometry(1, segments);
+    raw.deleteAttribute("uv");
+    raw.deleteAttribute("normal");
+    const geo = mergeVertices(raw);
+    raw.dispose();
+    geo.computeVertexNormals();
     const basePos = (geo.attributes.position.array as Float32Array).slice();
 
     /* per-vertex morph target on the pawn surface, computed once */
