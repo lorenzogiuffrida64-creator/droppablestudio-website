@@ -88,7 +88,26 @@ export type Report = {
 
 /* keys added by audit_extra() (migration 003); optional so the dashboard
    still renders against a database without it */
+export type MentorshipAudit = {
+  totals: {
+    visits: number; landing_visits: number; applications: number; calls_booked: number;
+    avg_active_s: number | null; video_viewers: number;
+  };
+  pages: { path: string; visits: number; avg_active_s: number | null; avg_scroll: number | null; reached_end: number; leaves: number; clicks: number }[];
+  by_day: { day: string; visits: number; applications: number; booked: number }[];
+  sources: { source: string; visits: number; applications: number }[];
+  campaigns: { campaign: string; visits: number }[];
+  devices: { device: string; visits: number }[];
+  countries: { country: string; visits: number }[];
+  clicks: { label: string; path: string; n: number }[];
+  applicants: {
+    created_at: string; name: string | null; email: string | null; whatsapp: string | null; portfolio: string | null;
+    answers: Record<string, string>; booked: boolean; source: string; device: string | null; country: string | null;
+  }[];
+};
+
 export type Extra = {
+  mt?: MentorshipAudit;
   visits?: number;
   sections?: { path: string; idx: number; section: string; reached: number; visits: number; stopped_here: number }[];
   video_detail?: {

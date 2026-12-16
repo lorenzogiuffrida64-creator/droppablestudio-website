@@ -72,7 +72,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
         {/* ---------- header ---------- */}
         <header className={s.head}>
           <div>
-            <p className={s.eyebrow}>Droppable Studio · audit</p>
+            <p className={s.eyebrow}>
+              Droppable Studio · audit ·{" "}
+              <Link className={s.link} href={`/admin/mentorship?p=${period}&o=${offset}`}>mentorship pages →</Link>
+            </p>
             <h1 className={s.h1}>
               {period === "week" ? "Weekly" : "Monthly"} <em>audit.</em>
             </h1>
