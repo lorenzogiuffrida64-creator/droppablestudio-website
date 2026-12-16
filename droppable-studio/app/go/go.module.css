@@ -1,0 +1,22 @@
+/* setter link tool — brand tokens only, phone first */
+.page{position:relative;z-index:5;min-height:100vh;background:var(--sage);color:var(--blu);padding:40px 0 64px}
+.wrap{max-width:460px;margin:0 auto;padding:0 18px}
+.eyebrow{font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.h1{font-weight:800;font-size:40px;line-height:1.02;letter-spacing:var(--track);color:var(--blu-ink);margin:10px 0 22px}
+.h1 em{font-family:var(--font-garamond),"EB Garamond",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:0}
+.card{display:grid;gap:8px;background:rgba(234,240,227,.6);border:1px solid rgba(53,80,112,.14);border-radius:20px;padding:20px;margin-bottom:12px}
+.label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.muted{color:var(--muted);font-size:14px;font-weight:500;text-transform:none;letter-spacing:0}
+.input{width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--blu-ink);background:var(--sage-bright);border:1.5px solid rgba(53,80,112,.25);border-radius:12px;padding:12px 14px;min-width:0}
+.input:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+.phone{display:flex;gap:8px;align-items:stretch}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{font:inherit;font-weight:700;font-size:14px;padding:11px 6px;border-radius:999px;border:1.5px solid var(--blu);background:transparent;color:var(--blu);cursor:pointer}
+.seg .segOn{background:var(--blu);color:var(--sage)}
+.btn{margin-top:10px;font:inherit;font-weight:800;font-size:16px;letter-spacing:-.02em;padding:15px 18px;border-radius:999px;border:1.5px solid var(--blu);background:var(--blu);color:var(--sage-bright);cursor:pointer}
+.btn:disabled{opacity:.6;cursor:default}
+.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--blu-ink);outline-offset:3px}
+.ghost{background:transparent;color:var(--blu)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.url{font-weight:800;font-size:18px;color:var(--blu-ink);word-break:break-all}
+.err{color:var(--blu-ink);font-weight:700;font-size:14px;background:rgba(53,80,112,.1);border-radius:10px;padding:8px 12px}

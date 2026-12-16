@@ -85,6 +85,7 @@ export async function POST(req: Request) {
       "Instagram / social media": get("Portfolio"),
       _fs: form.get("_fs"),
       _vid: form.get("_vid"),
+      _lead: form.get("_lead"),
       _attr: (() => {
         try {
           return JSON.parse(String(form.get("_attr") ?? "{}"));
@@ -94,7 +95,8 @@ export async function POST(req: Request) {
       })(),
     };
     for (const k of FIELD_ORDER.slice(4)) if (get(k)) answers[k] = get(k);
-    const lead = leadRow(answers, requestContext(req));
+    const ctx = requestContext(req);
+    const lead = { ...leadRow(answers, ctx), internal: ctx.internal };
     after(() =>
       dbInsert(
         "leads",

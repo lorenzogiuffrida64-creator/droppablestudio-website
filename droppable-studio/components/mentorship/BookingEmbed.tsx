@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BOOKING_URL } from "@/config/mentorship";
+import { leadCode } from "@/lib/track";
 
 /* Calendly inline embed; once a slot is booked, go to the confirmation page.
    While BOOKING_URL is empty a placeholder holds the space. */
@@ -45,7 +46,11 @@ export default function BookingEmbed() {
   /* the iframe needs the page's hostname, so it mounts client-side only */
   if (!host) return <div className="mt-book mt-book-frame" aria-busy="true" />;
 
-  const src = `${BOOKING_URL}${BOOKING_URL.includes("?") ? "&" : "?"}embed_type=Inline&background_color=cfd7c7&text_color=1b2c40&primary_color=355070&embed_domain=${host}`;
+  /* the lead's link code rides along as a Calendly UTM, so the booking (and
+     its call date, fetched later from the Calendly API) joins back to the lead */
+  const lc = leadCode();
+  const utm = lc ? `&utm_source=setter&utm_campaign=mentorship&utm_content=${lc}` : "";
+  const src = `${BOOKING_URL}${BOOKING_URL.includes("?") ? "&" : "?"}embed_type=Inline&background_color=cfd7c7&text_color=1b2c40&primary_color=355070&embed_domain=${host}${utm}`;
 
   return (
     <div className="mt-book">

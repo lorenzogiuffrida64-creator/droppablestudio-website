@@ -6,7 +6,7 @@
 import "server-only";
 
 const BOT =
-  /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|lighthouse|headless|phantom|puppeteer|playwright|python-requests|curl|wget|httpclient|vercel-screenshot/i;
+  /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegrambot|embedly|lighthouse|headless|phantom|puppeteer|playwright|python-requests|curl|wget|httpclient|vercel-screenshot/i;
 
 export function isBot(ua: string) {
   return !ua || BOT.test(ua);
@@ -51,8 +51,19 @@ export function parseUa(ua: string) {
   return { device, browser, os };
 }
 
+/* Team / office IPs (INTERNAL_IPS, comma-separated). Only compared at
+   request time, never stored. */
+const INTERNAL_IPS = new Set(
+  (process.env.INTERNAL_IPS ?? "").split(",").map((x) => x.trim()).filter(Boolean),
+);
+function clientIp(h: Headers) {
+  return (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "";
+}
+
 export function requestContext(req: Request) {
   const h = req.headers;
+  const ip = INTERNAL_IPS.size ? clientIp(h) : "";
+  const cookie = h.get("cookie") ?? "";
   const ua = h.get("user-agent") ?? "";
   let city = h.get("x-vercel-ip-city") ?? undefined;
   try {
@@ -63,6 +74,8 @@ export function requestContext(req: Request) {
   return {
     ua,
     bot: isBot(ua),
+    /* team device (ds_internal cookie) or office IP */
+    internal: (ip !== "" && INTERNAL_IPS.has(ip)) || /(?:^|;\s*)ds_internal=1(?:;|$)/.test(cookie),
     country: h.get("x-vercel-ip-country") ?? undefined,
     city,
     ...parseUa(ua),

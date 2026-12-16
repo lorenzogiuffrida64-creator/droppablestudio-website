@@ -72,3 +72,12 @@ export function dbRpc<T = unknown>(fn: string, args: Record<string, unknown> = {
 export function dbSelect<T = unknown>(query: string) {
   return call(query, { method: "GET", headers: headers() }) as Promise<T | null>;
 }
+
+/** UPDATE rows matching a PostgREST filter, e.g. dbUpdate("lead_links", "code=eq.abc", {...}). */
+export function dbUpdate(table: string, filter: string, patch: Record<string, unknown>) {
+  return call(`${table}?${filter}`, {
+    method: "PATCH",
+    headers: headers({ Prefer: "return=minimal" }),
+    body: JSON.stringify(patch),
+  });
+}

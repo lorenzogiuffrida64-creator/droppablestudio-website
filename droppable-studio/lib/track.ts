@@ -14,6 +14,7 @@ type DsApi = {
   track: (name: string, props?: Payload) => void;
   identify: (email: string, name?: string, source?: string) => void;
   vid: () => string | undefined;
+  lead: () => string | undefined;
   attribution: () => Attribution;
   consent: () => { analytics: boolean; replay: boolean } | null;
   openConsent: () => void;
@@ -48,6 +49,14 @@ export function identify(email: string, name?: string, source?: string) {
 /** the consenting visitor's first-party id, if any */
 export const visitorId = () =>
   typeof window !== "undefined" ? window.ds?.vid() : undefined;
+
+/** the setter link code of this lead (/m/<code>), if they came from one */
+export function leadCode(): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  if (window.ds) return window.ds.lead();
+  const c = new URLSearchParams(window.location.search).get("l")?.toLowerCase();
+  return c && /^[a-hjkmnp-z2-9]{7}$/.test(c) ? c : undefined;
+}
 
 /** first touch of this visit: landing page, referrer host, UTMs */
 export function attribution(): Attribution {

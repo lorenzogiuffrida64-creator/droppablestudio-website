@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { dbReady } from "@/lib/db";
+import { dbReady, dbRpc } from "@/lib/db";
 import { dateTime, delta, getAudit, pct, rangeLabel, type MentorshipAudit } from "@/lib/audit";
 import s from "../admin.module.css";
 import { Card, Fields, Journeys, Mentorship, Sections, Videos } from "../Deep";
@@ -45,6 +45,7 @@ export default async function MentorshipAuditPage({ searchParams }: { searchPara
   }
 
   const full = audit.current;
+  const links = (await dbRpc<LeadLink[]>("mt_lead_links", { p_from: full.from, p_to: full.to })) ?? [];
   const m = full.mt as MentorshipAudit;
   const pm = (audit.previous.mt ?? m) as MentorshipAudit;
   /* the site-wide sections, narrowed to the mentorship pages */
@@ -116,6 +117,8 @@ export default async function MentorshipAuditPage({ searchParams }: { searchPara
             </div>
           )}
         </Card>
+
+        <LeadsSent links={links} />
 
         <Mentorship r={r} />
 
@@ -227,11 +230,84 @@ export default async function MentorshipAuditPage({ searchParams }: { searchPara
         </div>
 
         <p className={s.foot}>
-          Tip: send each person their own link, e.g. droppablestudio.com/mentorship?ref=marco. The name after
-          “ref=” shows up in “Where visits come from” and next to their application.
+          Setters: make each lead&apos;s link at droppablestudio.com/go. Mark your own phone or laptop as a team
+          device once by opening droppablestudio.com/mentorship?internal=1, so your visits never count.
         </p>
       </div>
     </main>
+  );
+}
+
+type LeadLink = {
+  code: string; created_at: string; setter: string; source: string;
+  lead_name: string | null; contact: string | null; sent_count: number;
+  first_open: string | null; last_seen: string | null; visits: number;
+  country: string | null; device: string | null;
+  played: boolean; applied: boolean; booked: boolean;
+};
+
+const SOURCE_NAMES: Record<string, string> = { whatsapp: "WhatsApp", instagram: "Instagram", other: "Other" };
+const hoursBetween = (a: string, b: string) => {
+  const h = (new Date(b).getTime() - new Date(a).getTime()) / 36e5;
+  return h < 1 ? `${Math.max(1, Math.round(h * 60))}m` : h < 48 ? `${Math.round(h)}h` : `${Math.round(h / 24)}d`;
+};
+
+/* stage 1: every link the setters sent in the period and what its lead did */
+function LeadsSent({ links }: { links: LeadLink[] }) {
+  const opened = links.filter((l) => l.first_open).length;
+  return (
+    <Card
+      title={`Leads sent (${links.length})`}
+      note={`links made in /go this period · ${opened} opened · team visits excluded · a visit = no gap over 30 min, so refreshes don't count twice`}
+    >
+      {!links.length ? (
+        <p className={s.empty}>No links sent in this period. Setters make them at droppablestudio.com/go.</p>
+      ) : (
+        <div className={s.tableWrap}>
+          <table className={s.table}>
+            <thead>
+              <tr>
+                <th>Sent</th>
+                <th>Lead</th>
+                <th>Setter</th>
+                <th>Opened</th>
+                <th>Visits</th>
+                <th>Played video</th>
+                <th>Applied</th>
+                <th>Booked</th>
+                <th>Where</th>
+              </tr>
+            </thead>
+            <tbody>
+              {links.map((l) => (
+                <tr key={l.code}>
+                  <td>
+                    {dateTime(l.created_at)}
+                    {l.sent_count > 1 && <><br /><span className={s.muted}>sent {l.sent_count}×</span></>}
+                  </td>
+                  <td>
+                    <b>{l.lead_name || "—"}</b>
+                    <br />
+                    <span className={s.muted}>{l.contact ? (l.contact.startsWith("@") ? l.contact : `+${l.contact}`) : ""} · /m/{l.code}</span>
+                  </td>
+                  <td>
+                    {l.setter}
+                    <br />
+                    <span className={s.muted}>{SOURCE_NAMES[l.source] ?? l.source}</span>
+                  </td>
+                  <td>{l.first_open ? <>after {hoursBetween(l.created_at, l.first_open)}</> : <span className={s.muted}>not yet</span>}</td>
+                  <td>{l.visits || "—"}</td>
+                  <td>{l.played ? <span className={`${s.pill} ${s.pillOn}`}>Yes</span> : "—"}</td>
+                  <td>{l.applied ? <span className={`${s.pill} ${s.pillOn}`}>Yes</span> : "—"}</td>
+                  <td>{l.booked ? <span className={`${s.pill} ${s.pillOn}`}>Yes</span> : "—"}</td>
+                  <td className={s.muted}>{[l.country, l.device].filter(Boolean).join(" · ") || "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
   );
 }
 

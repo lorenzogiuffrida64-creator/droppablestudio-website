@@ -25,6 +25,9 @@ export function proxy(req: NextRequest) {
         const res = NextResponse.next();
         res.headers.set("X-Robots-Tag", "noindex, nofollow");
         res.headers.set("Cache-Control", "no-store");
+        /* whoever opens the dashboard is team: their visits to the site are
+           marked internal and left out of every number */
+        res.cookies.set("ds_internal", "1", { maxAge: 400 * 24 * 3600, path: "/", sameSite: "lax", secure: req.nextUrl.protocol === "https:" });
         return res;
       }
     } catch {
@@ -59,5 +62,9 @@ export const config = {
     "/privacy-policy",
     "/cookie-policy",
     "/ds.js",
+    /* setter link tool and the short links it makes */
+    "/go",
+    "/api/go/:path*",
+    "/m/:path*",
   ],
 };

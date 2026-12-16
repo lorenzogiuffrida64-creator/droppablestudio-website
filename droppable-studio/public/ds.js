@@ -21,7 +21,7 @@
 (function () {
   "use strict";
   if (window.ds && window.ds.__v) return;
-  if (/^\/admin(\/|$)/.test(location.pathname)) return; // the audit dashboard is not tracked
+  if (/^\/(admin|go)(\/|$)/.test(location.pathname)) return; // the dashboard and the setter tool are not tracked
 
   var POLICY_VERSION = "2026-12-09";
   var CONSENT_COOKIE = "ds_consent";
@@ -94,6 +94,39 @@
   }
   ensureIds();
 
+  /* ---------------------------------------------------------------- lead link */
+  // A setter's short link (/m/<code>) lands on /mentorship?l=<code>. The code
+  // is kept in memory and in the URL of every funnel page (so a refresh or a
+  // full page load keeps it); nothing is written to the lead's device.
+  var LEAD_RE = /^[a-hjkmnp-z2-9]{7}$/;
+  var FUNNEL = /^\/mentorship(\/|$)/;
+  var lead = (function () {
+    var c = (new URLSearchParams(location.search).get("l") || "").toLowerCase();
+    return LEAD_RE.test(c) ? c : null;
+  })();
+  var origReplace = history.replaceState;
+  function keepLeadInUrl() {
+    if (!lead || !FUNNEL.test(location.pathname)) return;
+    var u = new URL(location.href);
+    if (u.searchParams.get("l") === lead) return;
+    u.searchParams.set("l", lead);
+    try { origReplace.call(history, history.state, "", u.pathname + u.search + u.hash); } catch (e) {}
+  }
+
+  /* ---------------------------------------------------------------- team devices */
+  // ?internal=1 marks this browser as a team device (cookie, the team's own
+  // choice), ?internal=0 unmarks it. Signing in to /admin or /go marks it too.
+  // Team events are still sent but flagged, and left out of every number.
+  (function () {
+    var f = new URLSearchParams(location.search).get("internal");
+    if (f === "1") setCookie("ds_internal", "1", THIRTEEN_MONTHS);
+    else if (f === "0") delCookie("ds_internal");
+  })();
+  function internal() { return getCookie("ds_internal") === "1"; }
+
+  /* the visitor's time zone, so "time of day" is their local time */
+  var TZ = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } })();
+
   /* ---------------------------------------------------------------- attribution */
   // first touch of this visit: kept in memory (survives client-side
   // navigation); with consent also in sessionStorage across full reloads
@@ -134,6 +167,9 @@
       vid: vid,
       sid: sid,
       consented: analyticsOn(),
+      lead: lead || undefined,
+      internal: internal() || undefined,
+      tz: TZ || undefined,
       attr: attribution,
       lang: (navigator.language || "").slice(0, 12),
       sw: screen && screen.width,
@@ -172,7 +208,8 @@
         if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") clean[k] = v;
       }
     }
-    queue.push({ n: name.slice(0, 40), t: now(), path: path(), p: clean });
+    var t = now();
+    queue.push({ n: name.slice(0, 40), t: t, h: new Date(t).getHours(), path: path(), p: clean });
     // a link click usually means the page is about to go away: send now
     // rather than trust the unload beacon (unreliable on iOS Safari)
     if (name === "click" && clean.kind && clean.kind !== "button") return flush();
@@ -222,7 +259,7 @@
     if (!page) return;
     if (page.visibleSince) { page.active += now() - page.visibleSince; page.visibleSince = null; }
     flushVideoSummaries();
-    queue.push({ n: "page_leave", t: now(), path: page.path,
+    queue.push({ n: "page_leave", t: now(), h: new Date().getHours(), path: page.path,
       p: { active_ms: Math.min(page.active, 36e5), max_scroll: page.maxScroll,
            last_section: page.lastSection || undefined, last_section_idx: page.lastIdx,
            sections_seen: page.seenCount || 0, last_field: page.lastField || undefined } });
@@ -258,6 +295,7 @@
 
   // client-side navigation (Next.js router)
   function onRoute() {
+    keepLeadInUrl();
     if (page && page.path === path()) return;
     if (!consent && !quietPage() && !document.getElementById("ds-cc")) setTimeout(function () { openBanner(false); }, 0);
     endPage();
@@ -451,7 +489,7 @@
     videos.forEach(function (v) {
       if (!v.played || v.reported === Math.round(v.watched)) return;
       v.reported = Math.round(v.watched);
-      queue.push({ n: "video_summary", t: now(), path: path(),
+      queue.push({ n: "video_summary", t: now(), h: new Date().getHours(), path: path(),
         p: { video: v.name, watched_s: Math.round(v.watched), duration_s: Math.round(v.duration),
              pct: v.duration ? Math.min(100, Math.round((v.watched / v.duration) * 100)) : 0,
              // where the viewer was when they left / stopped, and the furthest point reached
@@ -723,6 +761,7 @@
     identify: identify,
     vid: function () { return vid || undefined; },
     sid: function () { return sid || undefined; },
+    lead: function () { return lead || undefined; },
     attribution: function () { return attribution; },
     consent: function () { return consent ? { analytics: consent.analytics, replay: consent.replay } : null; },
     openConsent: function () { openBanner(true); }
@@ -737,6 +776,7 @@
   }
 
   function boot() {
+    keepLeadInUrl();
     startPage();
     scanVideos(document);
     pre.forEach(run);

@@ -5,7 +5,9 @@
 import "server-only";
 import { cleanAttribution, id, str } from "@/lib/request-context";
 
-export const INTERNAL_KEYS = ["_gotcha", "_fs", "_vid", "_attr", "_calendlyEvent", "_calendlyInvitee"];
+export const INTERNAL_KEYS = ["_gotcha", "_fs", "_vid", "_attr", "_lead", "_calendlyEvent", "_calendlyInvitee"];
+
+const LEAD_CODE_RE = /^[a-hjkmnp-z2-9]{7}$/;
 
 export function leadRow(
   answers: Record<string, unknown>,
@@ -36,6 +38,7 @@ export function leadRow(
     start_when: get("When are you ready to start?", 60),
     answers: all,
     visitor_id: id(answers._vid) ?? null,
+    lead_code: typeof answers._lead === "string" && LEAD_CODE_RE.test(answers._lead) ? answers._lead : null,
     landing_path: attr.landing_path,
     referrer_host: attr.referrer_host,
     utm_source: attr.utm_source,

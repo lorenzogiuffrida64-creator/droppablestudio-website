@@ -12,6 +12,7 @@
  */
 import { after } from "next/server";
 import { dbInsert } from "@/lib/db";
+import { CODE_RE } from "@/config/setters";
 import {
   cleanAttribution,
   cleanPath,
@@ -25,6 +26,7 @@ export const runtime = "nodejs";
 
 const NAME_RE = /^[a-z][a-z0-9_]{0,39}$/;
 const MAX_BODY = 64 * 1024;
+const TZ_RE = /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/;
 
 export async function POST(req: Request) {
   const ctx = requestContext(req);
@@ -90,6 +92,11 @@ export async function POST(req: Request) {
      events together and to the brief sent in it, but not to later visits */
   const sid = id(body.sid);
   const attr = cleanAttribution(body.attr);
+  /* setter link code (from the URL, never stored on the device) */
+  const lead = typeof body.lead === "string" && CODE_RE.test(body.lead) ? body.lead : null;
+  /* team device (cookie set via ?internal=1, /admin or /go) or office IP */
+  const internal = body.internal === true || ctx.internal;
+  const tz = typeof body.tz === "string" && TZ_RE.test(body.tz) ? body.tz : null;
 
   const rows = body.events.slice(0, 50).flatMap((e) => {
     if (!e || typeof e !== "object") return [];
@@ -99,6 +106,7 @@ export async function POST(req: Request) {
     const t = typeof ev.t === "number" ? ev.t : Date.now();
     /* clamp client clocks: within the last day, never in the future */
     const ts = new Date(Math.min(Date.now(), Math.max(Date.now() - 864e5, t)));
+    const h = typeof ev.h === "number" && Number.isInteger(ev.h) && ev.h >= 0 && ev.h <= 23 ? ev.h : null;
     return [
       {
         ts: ts.toISOString(),
@@ -108,6 +116,10 @@ export async function POST(req: Request) {
         session_id: sid ?? null,
         consented,
         props: cleanProps(ev.p),
+        lead_code: lead,
+        internal,
+        tz,
+        local_hour: h,
         referrer_host: attr.referrer_host,
         utm_source: attr.utm_source,
         utm_medium: attr.utm_medium,

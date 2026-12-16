@@ -7,7 +7,7 @@ import CountryPicker from "@/components/CountryPicker";
 import { isValidDialCode } from "@/config/countryCodes";
 import { BOTTLENECK, DECISION, QUESTIONS, type Question } from "@/config/mentorship";
 import { TRACKING_ON } from "@/config/features";
-import { attribution, track, visitorId } from "@/lib/track";
+import { attribution, leadCode, track, visitorId } from "@/lib/track";
 
 /* per-application id: links every tracked step of this fill to the saved
    application (kept in memory only; also read by the booking page) */
@@ -119,6 +119,8 @@ export default function MentorshipForm() {
     fd.set("_fs", fs.current);
     const v = visitorId();
     if (v) fd.set("_vid", v);
+    const lc = leadCode();
+    if (lc) fd.set("_lead", lc);
     fd.set("_attr", JSON.stringify(attribution()));
 
     setSending(true);
