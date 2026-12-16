@@ -10,6 +10,7 @@ import {
   type Report,
 } from "@/lib/audit";
 import s from "./admin.module.css";
+import { Extras, Fields, Journeys, Mentorship, Sections, Videos } from "./Deep";
 
 /* Private audit dashboard — password-gated in proxy.ts. */
 export const metadata: Metadata = {
@@ -99,7 +100,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           <Kpi label="Form starts" now={r.totals.form_starts} before={p.totals.form_starts} />
           <Kpi label="Started → sent" now={rate(r)} before={rate(p)} suffix="%" hint="share of started forms that were sent" />
           <Kpi label="Page views" now={r.totals.pageviews} before={p.totals.pageviews} />
-          <Kpi label="Visitors" now={r.totals.visitors} before={p.totals.visitors} hint="who accepted analytics" />
+          <Kpi label="Visits" now={r.visits ?? r.totals.sessions} before={p.visits ?? p.totals.sessions} hint="every visit, with or without cookies" />
           <Kpi label="Avg. time on page" now={r.totals.avg_active_s ?? 0} before={p.totals.avg_active_s ?? 0} suffix="s" />
         </section>
 
@@ -155,6 +156,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           </Card>
         </div>
 
+        <Journeys r={r} />
+
+        {/* ---------- mentorship ---------- */}
+        <Mentorship r={r} />
+
+        {/* ---------- every form field ---------- */}
+        <Fields r={r} />
+
         {/* ---------- pre-call page ---------- */}
         <Card title="Pre-call page — who prepared" note="/thank-you-confirmation, people who accepted analytics">
           <PrecallTable r={r} />
@@ -164,6 +173,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
             calendar clicks {r.precall_anonymous.calendar_clicks}
           </p>
         </Card>
+
+        {/* ---------- videos and pages ---------- */}
+        <Videos r={r} />
+        <Sections r={r} />
 
         {/* ---------- site ---------- */}
         <div className={s.grid2}>
@@ -175,9 +188,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           </Card>
           <Card title="Clicks">
             <Bars rows={r.clicks.map((x) => ({ k: `${x.label} · ${x.path}`, n: x.n }))} />
-          </Card>
-          <Card title="Videos" note="plays · reached half · finished">
-            <Bars rows={r.videos.map((x) => ({ k: `${x.video} · ${x.reached_50} / ${x.finished}`, n: x.plays }))} />
           </Card>
           <Card title="Scroll depth" note="share of views reaching half / the end">
             <Bars rows={r.scroll.map((x) => ({ k: `${x.path} · ${pct(x.r50, x.views)} / ${pct(x.r100, x.views)}`, n: x.views }))} />
@@ -201,6 +211,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
             </p>
           </Card>
         </div>
+
+        <Extras r={r} />
 
         {r.errors.length > 0 && (
           <Card title="Page errors" note="JavaScript errors visitors hit">

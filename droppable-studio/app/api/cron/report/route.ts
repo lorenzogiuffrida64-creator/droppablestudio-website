@@ -10,6 +10,7 @@
  * the same Resend setup as the inquiry emails. The weekly run also deletes
  * data past its retention period (purge_tracking() in the migration).
  */
+import type { Extra } from "@/lib/audit";
 import { dbRpc } from "@/lib/db";
 import {
   dateTime,
@@ -69,7 +70,7 @@ export async function GET(req: Request) {
   return Response.json({ ok: true, period, purged });
 }
 
-function renderEmail(period: "week" | "month", r: Report, p: Report, site: string) {
+function renderEmail(period: "week" | "month", r: Report & Extra, p: Report & Extra, site: string) {
   const label = period === "week" ? "Weekly" : "Monthly";
   const subject = `📊 ${label} audit · ${rangeLabel(r)} · ${r.totals.leads_submitted} inquiries, ${r.totals.leads_booked} calls`;
 
@@ -97,6 +98,16 @@ function renderEmail(period: "week" | "month", r: Report, p: Report, site: strin
     `<h2 style="font-size:17px;letter-spacing:-.03em;color:#1B2C40;margin:28px 0 8px">${esc(t)}</h2>`;
 
   const highlights: string[] = [];
+  /* the deepest drop-offs: page block, form field, video */
+  const secStop = [...(r.sections ?? [])].sort((a, b) => b.stopped_here - a.stopped_here)[0];
+  if (secStop && secStop.stopped_here > 0)
+    highlights.push(`On <b>${esc(secStop.path)}</b> most visits stopped scrolling at <b>${esc(secStop.section)}</b> (${secStop.stopped_here}).`);
+  const fieldStop = [...(r.fields ?? [])].sort((a, b) => b.last_before_leaving - a.last_before_leaving)[0];
+  if (fieldStop && fieldStop.last_before_leaving > 0)
+    highlights.push(`Most people who left a form did it right after <b>${esc(fieldStop.field)}</b> (${fieldStop.last_before_leaving}).`);
+  const weakVideo = [...(r.video_detail ?? [])].filter((v) => v.viewers >= 2).sort((a, b) => (a.avg_pct ?? 0) - (b.avg_pct ?? 0))[0];
+  if (weakVideo)
+    highlights.push(`<b>${esc(weakVideo.video)}</b> is watched least: ${weakVideo.avg_pct ?? 0}% on average by ${weakVideo.viewers} viewers.`);
   if (worst && worst.stopped_here > 0)
     highlights.push(`Most unfinished forms stopped at <b>${esc(worst.name)}</b> (${worst.stopped_here}).`);
   const topSource = r.sources[0];
@@ -136,6 +147,15 @@ function renderEmail(period: "week" | "month", r: Report, p: Report, site: strin
 
     ${h2(`Unfinished briefs (${partial.length})`)}
     ${table(["When", "Who", "Brand", "Stopped at"], partial.map((l) => [esc(dateTime(l.created_at)), `${esc(l.name)}<br><span style="color:#5F7187">${esc(l.email)} ${esc(l.phone)}</span>`, esc(l.company), esc(l.last_step)]))}
+
+    ${r.mentorship ? `${h2("Mentorship")}
+    ${table(["Stage", "Count", "From previous"], r.mentorship.funnel.map((f, i, a) => [esc(f.label), String(f.n), i ? pct(f.n, a[i - 1].n) : ""]))}` : ""}
+
+    ${h2("Videos")}
+    ${table(["Video", "Viewers", "Avg. watched", "Finished", "Stopped 0–25 · 25–50 · 50–75 · 75+"], (r.video_detail ?? []).map((v) => [`${esc(v.video)}<br><span style="color:#5F7187">${esc(v.path)}</span>`, String(v.viewers), `${v.avg_pct ?? 0}%`, String(v.finished), `${v.stopped_0_25} · ${v.stopped_25_50} · ${v.stopped_50_75} · ${v.stopped_75_100}`]))}
+
+    ${h2("Each lead, what they did")}
+    ${table(["Who", "Form", "Time on form", "Videos"], (r.journeys ?? []).map((j) => [`${esc(j.name)}${j.company ? `<br><span style="color:#5F7187">${esc(j.company)}</span>` : ""}`, j.type === "Mentorship" ? "Mentorship" : "Agency", j.form_s != null ? `${j.form_s}s` : "—", Object.entries(j.videos).map(([v, n]) => `${esc(v)} ${n}%`).join("<br>") || "—"]))}
 
     ${h2("Pre-call page")}
     ${table(["Who", "Visits", "Main video", "Calendar"], r.precall.map((x) => [`${esc(x.name)}<br><span style="color:#5F7187">${esc(x.email)}</span>`, String(x.visits), `${x.main_video_pct}%`, x.added_to_calendar ? "Yes" : "—"]))}

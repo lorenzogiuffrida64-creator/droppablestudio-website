@@ -1,11 +1,24 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import CountryPicker from "@/components/CountryPicker";
 import { isValidDialCode } from "@/config/countryCodes";
 import { BOTTLENECK, DECISION, QUESTIONS, type Question } from "@/config/mentorship";
+import { TRACKING_ON } from "@/config/features";
+import { attribution, track, visitorId } from "@/lib/track";
+
+/* per-application id: links every tracked step of this fill to the saved
+   application (kept in memory only; also read by the booking page) */
+function newFs() {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+const mtrack = (e: string, p: Record<string, string | number | boolean | undefined>) => {
+  if (TRACKING_ON) track(e, p);
+};
 
 const isEmail = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
 
@@ -41,6 +54,36 @@ export default function MentorshipForm() {
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  /* tracking: one id per fill, when it was opened / first touched */
+  const fs = useRef<string>("");
+  const openedAt = useRef(0);
+  const startedAt = useRef(0);
+  const answered = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (fs.current) return; // dev StrictMode runs effects twice
+    fs.current = newFs();
+    (window as unknown as { __dsMtFs?: string }).__dsMtFs = fs.current;
+    openedAt.current = Date.now();
+    mtrack("mt_form_view", { fs: fs.current });
+  }, []);
+  function onFirstTouch() {
+    if (startedAt.current) return;
+    startedAt.current = Date.now();
+    mtrack("mt_form_start", { fs: fs.current, after_ms: startedAt.current - openedAt.current });
+  }
+  /* each multiple-choice answer (never free text or contact details) */
+  function onChange(e: React.ChangeEvent<HTMLFormElement>) {
+    const el = e.target as unknown as HTMLInputElement;
+    if (el.type !== "radio") return;
+    const q = [...QUESTIONS, DECISION].findIndex((x) => x.name === el.name);
+    if (q < 0) return;
+    const first = !answered.current.has(el.name);
+    answered.current.add(el.name);
+    mtrack("mt_answer", {
+      fs: fs.current, question: el.name, answer: el.value.slice(0, 120), n: q + 1, changed: !first,
+    });
+  }
+
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -58,6 +101,10 @@ export default function MentorshipForm() {
 
     const first = Object.keys(next)[0];
     if (first) {
+      mtrack("mt_form_error", {
+        fs: fs.current, count: Object.keys(next).length,
+        fields: Object.keys(next).join(", ").slice(0, 250), first,
+      });
       form
         .querySelector(`[data-field="${first}"]`)
         ?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -68,14 +115,27 @@ export default function MentorshipForm() {
     fd.set("WhatsApp", `${waCode} ${get("WhatsApp number")}`);
     fd.delete("WhatsApp number");
 
+    /* tracking context, stored with the application (not shown in the email) */
+    fd.set("_fs", fs.current);
+    const v = visitorId();
+    if (v) fd.set("_vid", v);
+    fd.set("_attr", JSON.stringify(attribution()));
+
     setSending(true);
     setFailed(false);
     try {
       const res = await fetch("/api/mentorship", { method: "POST", body: fd });
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
+      mtrack("mt_form_submit", {
+        fs: fs.current,
+        total_ms: Date.now() - (startedAt.current || openedAt.current),
+        answered: answered.current.size,
+        bottleneck_chars: get("Bottleneck").length,
+      });
       router.push("/mentorship/book");
     } catch (err) {
       console.error(err);
+      mtrack("mt_form_submit_error", { fs: fs.current, msg: String(err).slice(0, 120) });
       setFailed(true);
       setSending(false);
     }
@@ -83,7 +143,14 @@ export default function MentorshipForm() {
 
   let n = 0;
   return (
-    <form className="mt-form" onSubmit={onSubmit} noValidate>
+    <form
+      className="mt-form"
+      data-track-form="mentorship"
+      onSubmit={onSubmit}
+      onChange={onChange}
+      onFocus={onFirstTouch}
+      noValidate
+    >
       {/* honeypot — hidden from people, bots fill it */}
       <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
 
@@ -152,7 +219,7 @@ export default function MentorshipForm() {
         )}
         <p className="mt-help">
           We only use your details to review this application and contact you
-          about it. <Link href="/privacy">Privacy policy</Link>
+          about it. <Link href={TRACKING_ON ? "/privacy-policy" : "/privacy"}>Privacy policy</Link>
         </p>
       </div>
     </form>

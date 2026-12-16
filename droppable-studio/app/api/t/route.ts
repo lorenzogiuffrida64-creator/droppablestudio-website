@@ -85,7 +85,10 @@ export async function POST(req: Request) {
   /* ---- events ---- */
   if (!Array.isArray(body.events)) return new Response(null, { status: 400 });
   const consented = body.consented === true && Boolean(vid);
-  const sid = consented ? id(body.sid) : undefined;
+  /* the session id is kept for everyone: without consent it lives only in
+     the tab's memory (never stored on the device), so it links one visit's
+     events together and to the brief sent in it, but not to later visits */
+  const sid = id(body.sid);
   const attr = cleanAttribution(body.attr);
 
   const rows = body.events.slice(0, 50).flatMap((e) => {
@@ -102,7 +105,7 @@ export async function POST(req: Request) {
         name,
         path: cleanPath(ev.path),
         visitor_id: consented ? vid : null,
-        session_id: consented ? sid : null,
+        session_id: sid ?? null,
         consented,
         props: cleanProps(ev.p),
         referrer_host: attr.referrer_host,

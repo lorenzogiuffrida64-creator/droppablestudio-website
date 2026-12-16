@@ -9,7 +9,12 @@
  *   MENTORSHIP_TO (comma-separated) — falls back to INQUIRY_TO
  */
 
+import { after } from "next/server";
 import { BOTTLENECK, DECISION, QUESTIONS } from "@/config/mentorship";
+import { TRACKING_ON } from "@/config/features";
+import { dbInsert } from "@/lib/db";
+import { leadRow } from "@/lib/leads";
+import { requestContext } from "@/lib/request-context";
 
 export const runtime = "nodejs";
 
@@ -64,6 +69,45 @@ export async function POST(req: Request) {
   const email = get("Email");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return Response.json({ error: "Invalid email" }, { status: 400 });
+  }
+
+  /* save the application for the audit (the email below stays the source of
+     truth if the database is down). Same table as agency briefs, marked
+     inquiry_type "Mentorship"; _fs links it to the tracked steps of the fill. */
+  if (TRACKING_ON) {
+    const [first, ...rest] = get("Full name").split(/\s+/);
+    const answers: Record<string, unknown> = {
+      "Inquiry type": "Mentorship",
+      "First Name": first,
+      "Last Name": rest.join(" "),
+      Email: email,
+      "Phone Number": get("WhatsApp"),
+      "Instagram / social media": get("Portfolio"),
+      _fs: form.get("_fs"),
+      _vid: form.get("_vid"),
+      _attr: (() => {
+        try {
+          return JSON.parse(String(form.get("_attr") ?? "{}"));
+        } catch {
+          return {};
+        }
+      })(),
+    };
+    for (const k of FIELD_ORDER.slice(4)) if (get(k)) answers[k] = get(k);
+    const lead = leadRow(answers, requestContext(req));
+    after(() =>
+      dbInsert(
+        "leads",
+        {
+          ...lead,
+          status: "submitted",
+          submitted_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+          last_step_name: "Sent",
+        },
+        "form_session",
+      ),
+    );
   }
 
   const apiKey = process.env.RESEND_API_KEY;

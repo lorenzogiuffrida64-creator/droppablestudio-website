@@ -86,7 +86,40 @@ export type Report = {
   errors: { msg: string; path: string; n: number }[];
 };
 
-export type Audit = { period: "week" | "month"; current: Report; previous: Report };
+/* keys added by audit_extra() (migration 003); optional so the dashboard
+   still renders against a database without it */
+export type Extra = {
+  visits?: number;
+  sections?: { path: string; idx: number; section: string; reached: number; visits: number; stopped_here: number }[];
+  video_detail?: {
+    video: string; path: string; plays: number; viewers: number; duration_s: number | null;
+    avg_watched_s: number | null; avg_pct: number | null; avg_furthest_pct: number | null;
+    finished: number; avg_pauses: number | null; rewatched: number;
+    stopped_0_25: number; stopped_25_50: number; stopped_50_75: number; stopped_75_100: number;
+  }[];
+  fields?: {
+    form: string; field: string; order: number; visits: number; filled: number; avg_s: number | null;
+    avg_changes: number | null; refocused: number; last_before_leaving: number;
+  }[];
+  mentorship?: {
+    funnel: { label: string; n: number }[];
+    avg_fill_s: number | null;
+    avg_start_after_s: number | null;
+    errors: { field: string; n: number }[];
+    answers: { question: string; answer: string; n: number }[];
+  };
+  calendars?: { path: string; viewed: number; picked: number; booked: number }[];
+  rage_clicks?: { label: string; path: string; n: number }[];
+  screens?: { screen: string; visits: number }[];
+  languages?: { lang: string; visits: number }[];
+  journeys?: {
+    created_at: string; status: string; type: string | null; name: string | null; company: string | null;
+    pages: string[]; active_s: number | null; form_s: number | null; slowest_step: string | null;
+    errors: number; videos: Record<string, number>; device: string | null; country: string | null; source: string;
+  }[];
+};
+
+export type Audit = { period: "week" | "month"; current: Report & Extra; previous: Report & Extra };
 
 export async function getAudit(period: "week" | "month", offset: number) {
   return dbRpc<Audit>("audit_period", { p_period: period, p_offset: offset });

@@ -11,5 +11,5 @@ export const LEGAL = {
   /* bump together with POLICY_VERSION in public/ds.js: changing it asks
      every visitor for consent again */
   policyVersion: "2026-12-09",
-  updated: "December 9, 2026",
+  updated: "December 16, 2026",
 } as const;

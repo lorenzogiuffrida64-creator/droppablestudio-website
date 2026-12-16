@@ -60,6 +60,15 @@ export default function PrivacyPolicyPage() {
             </tr>
             <tr>
               <td>
+                <b>Mentorship application</b> (/mentorship/apply): name,
+                email, WhatsApp number, Instagram or portfolio and your
+                answers about where you are.
+              </td>
+              <td>To review your application, reply and run the call you book.</td>
+              <td>Steps taken at your request before a contract (art. 6(1)(b) GDPR).</td>
+            </tr>
+            <tr>
+              <td>
                 <b>Booked calls</b> via Calendly: name, email, time of the call
                 and any answers you give there.
               </td>
@@ -68,12 +77,19 @@ export default function PrivacyPolicyPage() {
             </tr>
             <tr>
               <td>
-                <b>Anonymous visit statistics</b>: page, time on page, scroll
-                depth, clicks on site buttons, form step reached, country and
-                device type. No cookie, no identifier, no IP address stored.
+                <b>Visit statistics without cookies</b>: pages, time on page,
+                how far you scroll and which parts of a page you reach, clicks
+                on site buttons, videos played and how much of them, time spent
+                on each form step and field (never what you type), country,
+                device type, screen size and browser language. Nothing is
+                stored on your device and no IP address is kept: a random id
+                held only in the open browser tab links the steps of one visit
+                and is gone when you close it. If you send an inquiry or a
+                mentorship application during that visit, these steps are kept
+                with it, so we can see how you used the page before applying.
               </td>
-              <td>To know which pages and steps work and where the site loses people.</td>
-              <td>Legitimate interest (art. 6(1)(f)); data cannot identify you.</td>
+              <td>To know which pages, videos and form steps work, where people stop, and to prepare for your call.</td>
+              <td>Legitimate interest in understanding and improving our site and answering requests (art. 6(1)(f)). You can object at any time by emailing us.</td>
             </tr>
             <tr>
               <td>

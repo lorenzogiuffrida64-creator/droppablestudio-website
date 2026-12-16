@@ -71,11 +71,19 @@
 
   function analyticsOn() { return !!(consent && consent.analytics); }
 
+  // Pages sent privately to specific people (agency form, mentorship funnel):
+  // no banner is shown there. Unless the visitor already chose, nothing is
+  // stored on their device; the visit is measured with an in-memory id only
+  // (gone when the tab closes), which also links it to the brief they send.
+  var QUIET = /^\/(inquiry|brief|mentorship)(\/|$)/;
+  function quietPage() { return QUIET.test(location.pathname); }
+
   /* ---------------------------------------------------------------- ids */
   var vid = null;
   var sid = null;
+  var memSid = uid(); // this tab only, never written to the device
   function ensureIds() {
-    if (!analyticsOn()) { vid = sid = null; return; }
+    if (!analyticsOn()) { vid = null; sid = memSid; return; }
     vid = getCookie(VID_COOKIE);
     if (!vid || !/^[A-Za-z0-9_-]{8,64}$/.test(vid)) vid = uid();
     setCookie(VID_COOKIE, vid, THIRTEEN_MONTHS); // refresh expiry
@@ -202,15 +210,23 @@
       maxScroll: 0,
       marks: {}
     };
-    track("page_view", { title: (document.title || "").slice(0, 120) });
+    track("page_view", {
+      title: (document.title || "").slice(0, 120),
+      vw: window.innerWidth, vh: window.innerHeight,
+      lang: (navigator.language || "").slice(0, 12)
+    });
     onScroll();
+    setTimeout(scanSections, 600);
   }
   function endPage() {
     if (!page) return;
     if (page.visibleSince) { page.active += now() - page.visibleSince; page.visibleSince = null; }
     flushVideoSummaries();
     queue.push({ n: "page_leave", t: now(), path: page.path,
-      p: { active_ms: Math.min(page.active, 36e5), max_scroll: page.maxScroll } });
+      p: { active_ms: Math.min(page.active, 36e5), max_scroll: page.maxScroll,
+           last_section: page.lastSection || undefined, last_section_idx: page.lastIdx,
+           sections_seen: page.seenCount || 0, last_field: page.lastField || undefined } });
+    if (sectionObs) sectionObs.disconnect();
     page = null;
   }
   function onScroll() {
@@ -243,6 +259,7 @@
   // client-side navigation (Next.js router)
   function onRoute() {
     if (page && page.path === path()) return;
+    if (!consent && !quietPage() && !document.getElementById("ds-cc")) setTimeout(function () { openBanner(false); }, 0);
     endPage();
     startPage();
   }
@@ -255,6 +272,105 @@
     };
   });
   window.addEventListener("popstate", function () { setTimeout(onRoute, 0); });
+
+  /* ---------------------------------------------------------------- sections */
+  // Which blocks of a page people actually reach (>= 40% on screen), so the
+  // audit shows where they stop scrolling. Label: data-track-section,
+  // aria-label, id, or the section's first heading.
+  var sectionObs = null;
+  function sectionLabel(el, i) {
+    var t = el.getAttribute("data-track-section") || el.getAttribute("aria-label");
+    if (!t) { var h = el.querySelector("h1, h2, h3"); t = h && h.textContent; }
+    if (!t) t = el.id || (el.tagName === "FOOTER" ? "Footer" : "");
+    t = (t || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    return t || "Section " + (i + 1);
+  }
+  function scanSections() {
+    if (!page || !("IntersectionObserver" in window)) return;
+    var p = page;
+    var els = Array.prototype.filter.call(
+      document.querySelectorAll("main section, body > section, [data-track-section], footer"),
+      function (el) { return !el.closest("#ds-cc") && el.offsetHeight > 80 && !(el.parentElement && el.parentElement.closest("main section")); });
+    if (!els.length) return;
+    p.seen = {}; p.seenCount = 0;
+    if (sectionObs) sectionObs.disconnect();
+    sectionObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting || page !== p) return;
+        var i = els.indexOf(en.target);
+        if (i < 0 || p.seen[i]) return;
+        p.seen[i] = 1; p.seenCount++;
+        var name = sectionLabel(en.target, i);
+        if (p.lastIdx === undefined || i > p.lastIdx) { p.lastIdx = i; p.lastSection = name; }
+        track("section_view", { section: name, idx: i, of: els.length });
+      });
+    }, { threshold: [0.4] });
+    els.forEach(function (el) { sectionObs.observe(el); });
+  }
+
+  /* ---------------------------------------------------------------- form fields */
+  // Time spent in each field, how often it was changed, whether it ended up
+  // filled — never what was typed. Works for any form on the site.
+  var fieldState = {};
+  function fieldKey(el) {
+    var host = el.closest("[data-field]");
+    var k = (host && host.getAttribute("data-field")) || el.getAttribute("name") || el.id;
+    if (!k) { var l = el.id && document.querySelector('label[for="' + el.id + '"]'); k = l && l.textContent; }
+    return (k || "field").replace(/\s+/g, " ").trim().slice(0, 60);
+  }
+  function formKey(el) {
+    var f = el.closest("[data-track-form], form");
+    return (f && f.getAttribute("data-track-form")) || path();
+  }
+  function trackable(el) {
+    if (!el || !el.matches || !el.matches("input, select, textarea")) return false;
+    if (el.type === "hidden" || el.tabIndex === -1 || el.closest("#ds-cc")) return false;
+    return !/password/i.test(el.type || "");
+  }
+  function filled(el) {
+    if (el.type === "radio" || el.type === "checkbox") {
+      var host = el.closest("[data-field], fieldset, form");
+      return !!(host && host.querySelector("input:checked"));
+    }
+    return !!String(el.value || "").trim();
+  }
+  document.addEventListener("focusin", function (e) {
+    var el = e.target; if (!trackable(el)) return;
+    var k = formKey(el) + "|" + fieldKey(el);
+    var st = fieldState[k] || (fieldState[k] = { ms: 0, changes: 0, focus: null, visits: 0 });
+    st.focus = now(); st.visits++;
+    if (page) page.lastField = fieldKey(el);
+  }, true);
+  document.addEventListener("change", function (e) {
+    var el = e.target; if (!trackable(el)) return;
+    var k = formKey(el) + "|" + fieldKey(el);
+    var st = fieldState[k] || (fieldState[k] = { ms: 0, changes: 0, focus: null, visits: 0 });
+    st.changes++;
+    if (page) page.lastField = fieldKey(el);
+    if (el.type === "radio" || el.type === "checkbox") reportField(el, st);
+  }, true);
+  document.addEventListener("focusout", function (e) {
+    var el = e.target; if (!trackable(el)) return;
+    var st = fieldState[formKey(el) + "|" + fieldKey(el)];
+    if (st) reportField(el, st);
+  }, true);
+  function reportField(el, st) {
+    if (st.focus) { st.ms += now() - st.focus; st.focus = null; }
+    track("field_time", { form: formKey(el), field: fieldKey(el), ms: Math.min(st.ms, 36e5),
+      changes: st.changes, visits: st.visits, filled: filled(el) });
+  }
+
+  /* rage clicks: 3+ clicks on the same spot within a second = frustration */
+  var rage = { el: null, n: 0, t: 0 };
+  document.addEventListener("click", function (e) {
+    var el = e.target; var t = now();
+    if (el === rage.el && t - rage.t < 1000) rage.n++; else { rage.el = el; rage.n = 1; }
+    rage.t = t;
+    if (rage.n === 3) {
+      var host = el.closest && el.closest("a, button, [data-track], section, [data-field]");
+      track("rage_click", { label: host ? labelOf(host) || host.tagName.toLowerCase() : String(el.tagName || "").toLowerCase() });
+    }
+  }, true);
 
   /* ---------------------------------------------------------------- clicks */
   function labelOf(el) {
@@ -298,7 +414,8 @@
     if (el.__dsWatched) return;
     if (el.tagName === "VIDEO" && !el.controls && !el.hasAttribute("data-track-video")) return;
     el.__dsWatched = true;
-    var v = { el: el, name: videoName(el), watched: 0, last: null, played: false, marks: {}, duration: 0 };
+    var v = { el: el, name: videoName(el), watched: 0, last: null, played: false, marks: {}, duration: 0,
+              pauses: 0, wasPlaying: false, pos: 0, maxPos: 0, plays: 0 };
     videos.push(v);
     el.addEventListener("play", function () {
       if (!v.played) { v.played = true; track("video_play", { video: v.name }); }
@@ -312,6 +429,10 @@
       var d = Number(el.duration) || 0;
       if (d && isFinite(d)) v.duration = d;
       var paused = el.paused === true || el.state === "paused" || el.state === "ended";
+      if (!paused && !v.wasPlaying) v.plays++;
+      if (paused && v.wasPlaying && !(v.duration && t >= v.duration - 1)) v.pauses++;
+      v.wasPlaying = !paused;
+      if (v.played) { v.pos = t; if (t > v.maxPos) v.maxPos = t; }
       if (v.last !== null && t > v.last && t - v.last <= 2.5 && !paused) {
         v.watched += t - v.last;
         if (!v.played) { v.played = true; track("video_play", { video: v.name }); }
@@ -332,13 +453,61 @@
       v.reported = Math.round(v.watched);
       queue.push({ n: "video_summary", t: now(), path: path(),
         p: { video: v.name, watched_s: Math.round(v.watched), duration_s: Math.round(v.duration),
-             pct: v.duration ? Math.min(100, Math.round((v.watched / v.duration) * 100)) : 0 } });
+             pct: v.duration ? Math.min(100, Math.round((v.watched / v.duration) * 100)) : 0,
+             // where the viewer was when they left / stopped, and the furthest point reached
+             stop_s: Math.round(v.pos), stop_pct: v.duration ? Math.min(100, Math.round((v.pos / v.duration) * 100)) : 0,
+             furthest_pct: v.duration ? Math.min(100, Math.round((v.maxPos / v.duration) * 100)) : 0,
+             pauses: v.pauses, plays: Math.max(1, v.plays) } });
     });
   }
   function scanVideos(root) {
     if (!root.querySelectorAll) return;
     if (root.matches && root.matches("video, wistia-player")) watchVideo(root);
     root.querySelectorAll("video, wistia-player").forEach(watchVideo);
+    if (root.matches && root.matches(WISTIA_IFRAME)) wistiaIframe(root);
+    root.querySelectorAll(WISTIA_IFRAME).forEach(wistiaIframe);
+  }
+
+  // Wistia iframe embeds (fast.wistia.net/embed/iframe/<id>): their player
+  // lives on Wistia's domain, so it is reached through Wistia's own player
+  // API (E-v1.js binds to iframes with the "wistia_embed" class).
+  var WISTIA_IFRAME = 'iframe[src*="fast.wistia.net/embed/iframe/"]';
+  var wistiaLoaded = false;
+  function wistiaIframe(fr) {
+    if (fr.__dsWatched) return;
+    var m = /embed\/iframe\/([A-Za-z0-9]+)/.exec(fr.getAttribute("src") || "");
+    if (!m) return;
+    fr.__dsWatched = true;
+    if (!/\bwistia_embed\b/.test(fr.className)) fr.className += " wistia_embed";
+    if (!fr.getAttribute("name")) fr.setAttribute("name", "wistia_embed");
+    var id = m[1];
+    var name = (fr.getAttribute("data-track-video") || fr.getAttribute("title") || id).slice(0, 80);
+    window._wq = window._wq || [];
+    window._wq.push({ id: id, onReady: function (w) {
+      // a stand-in with the same shape as a <video> for the shared ticker
+      var facade = {
+        tagName: "WISTIA-IFRAME",
+        get isConnected() { return fr.isConnected; },
+        get currentTime() { try { return w.time(); } catch (e) { return 0; } },
+        get duration() { try { return w.duration(); } catch (e) { return 0; } },
+        get state() { try { return w.state(); } catch (e) { return "paused"; } },
+        getAttribute: function (a) { return a === "data-track-video" ? name : fr.getAttribute(a); },
+        closest: function () { return null; },
+        addEventListener: function () {}
+      };
+      facade.__dsName = name;
+      watchVideo(facade);
+      try { w.bind("play", function () {
+        var v = videos.filter(function (x) { return x.el === facade; })[0];
+        if (v && !v.played) { v.played = true; track("video_play", { video: v.name }); }
+      }); } catch (e) {}
+    } });
+    if (!wistiaLoaded) {
+      wistiaLoaded = true;
+      var s = document.createElement("script");
+      s.src = "https://fast.wistia.net/assets/external/E-v1.js"; s.async = true;
+      document.head.appendChild(s);
+    }
   }
   setInterval(function () {
     // drop players removed from the DOM (client-side navigation)
@@ -350,6 +519,24 @@
       ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scanVideos(n); }); });
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
+
+  /* ---------------------------------------------------------------- booking */
+  // Calendly embeds report their steps by postMessage: calendar shown,
+  // time picked, call booked. Tracked on every page that embeds one.
+  var CAL = { "calendly.event_type_viewed": "calendar_view",
+              "calendly.date_and_time_selected": "calendar_time_picked",
+              "calendly.event_scheduled": "calendar_booked" };
+  var calSeen = {};
+  window.addEventListener("message", function (e) {
+    if (e.origin !== "https://calendly.com" || !e.data || !CAL[e.data.event]) return;
+    var n = CAL[e.data.event];
+    if (n === "calendar_view" && calSeen[path()]) return; // re-renders repeat it
+    calSeen[path()] = 1;
+    var p = {};
+    if (window.__dsMtFs && /^\/mentorship/.test(path())) p.fs = window.__dsMtFs;
+    track(n, p);
+    if (n === "calendar_booked") flush();
+  });
 
   /* ---------------------------------------------------------------- errors */
   var errCount = 0;
@@ -535,6 +722,7 @@
     track: track,
     identify: identify,
     vid: function () { return vid || undefined; },
+    sid: function () { return sid || undefined; },
     attribution: function () { return attribution; },
     consent: function () { return consent ? { analytics: consent.analytics, replay: consent.replay } : null; },
     openConsent: function () { openBanner(true); }
@@ -552,8 +740,8 @@
     startPage();
     scanVideos(document);
     pre.forEach(run);
-    if (!consent) openBanner(false);
-    else if (consent.replay) loadReplay();
+    if (!consent && !quietPage()) openBanner(false);
+    else if (consent && consent.replay) loadReplay();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
