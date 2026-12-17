@@ -103,6 +103,9 @@ export type MentorshipAudit = {
   applicants: {
     created_at: string; name: string | null; email: string | null; whatsapp: string | null; portfolio: string | null;
     answers: Record<string, string>; booked: boolean; source: string; device: string | null; country: string | null;
+    /* every UTM of the visit the application came from (ads), and the setter link code */
+    utm?: { source?: string; medium?: string; campaign?: string; content?: string; term?: string };
+    lead_code?: string | null;
   }[];
 };
 

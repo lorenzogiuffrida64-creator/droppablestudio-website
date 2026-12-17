@@ -92,7 +92,8 @@
       "ClaudeInChromeDomain(calendly.com)",
       "ClaudeInChromeDomain(app.wistia.com)",
       "ClaudeInChromeDomain(supabase.com)",
-      "ClaudeInChromeDomain(www.droppablestudio.com)"
+      "ClaudeInChromeDomain(www.droppablestudio.com)",
+      "ClaudeInChromeDomain(elitelevelsales.live)"
     ],
     "additionalDirectories": [
       "/Users/lollo/Library/Caches/ms-playwright-mcp/mcp-chrome-6127ba8"

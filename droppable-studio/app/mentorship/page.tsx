@@ -9,6 +9,7 @@ import {
   MtVideo,
   Scribble,
 } from "@/components/mentorship/Parts";
+import ProofWall from "@/components/mentorship/ProofWall";
 import {
   COMMITMENT,
   DAYS,
@@ -16,6 +17,7 @@ import {
   FIT,
   FORK,
   HERO,
+  PROOF_WALL,
   RECEIPTS,
   STORY,
 } from "@/config/mentorship";
@@ -95,6 +97,9 @@ export default function MentorshipPage() {
                 </li>
               ))}
             </ul>
+          </div>
+          <ProofWall shots={PROOF_WALL.filter((s) => s.landing)} />
+          <div className="wrap">
             <p className="mt-fine mt-center">
               Student results are real examples of what&apos;s possible, not
               guarantees. Outcomes depend on individual effort.
@@ -166,8 +171,7 @@ export default function MentorshipPage() {
                 ))}
               </ul>
               <p className="mt-commit-promise">
-                {COMMITMENT.promise}{" "}
-                <strong className="mt-shine mt-shine--big">{COMMITMENT.minimum}</strong>
+                {COMMITMENT.promise}
               </p>
             </div>
             <p className="mt-fine mt-center">{COMMITMENT.fine}</p>

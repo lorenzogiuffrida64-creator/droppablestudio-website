@@ -45,6 +45,7 @@ export function leadRow(
     utm_medium: attr.utm_medium,
     utm_campaign: attr.utm_campaign,
     utm_content: attr.utm_content,
+    utm_term: attr.utm_term,
     country: ctx.country,
     device: ctx.device,
   };

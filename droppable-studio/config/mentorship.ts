@@ -57,6 +57,53 @@ export const RECEIPTS: { video: VideoSlot; title: string }[] = [
   // { video: { label: "Student story · handed a client" }, title: "[How NAME got placed on a live Droppable brief]" },
 ];
 
+/* PROOF WALL: screenshots that scroll in rows (landing + booking-confirmed).
+ * Images live in /public/mentorship/proof/ as resized WebP (originals in
+ * "screenshots proof/" beside the repo). `w`/`h` are the WebP's pixel size;
+ * `bg` is the screenshot's own background, used to pad very wide strips.
+ * `landing: true` marks the best half, the ones /mentorship shows; the
+ * confirmed page shows them all. Keep the order: it mixes money and chats
+ * across rows. Tiles without `src` only show as placeholders in `next dev`. */
+export type ProofShot = {
+  kind: "Payment" | "Invoice" | "WhatsApp" | "Discord" | "Community" | "Member progress" | "Quick win";
+  alt: string; // what it shows, for screen readers: "Stripe payout, €2,400 from a brand"
+  src?: string;
+  w?: number;
+  h?: number;
+  bg?: string;
+  landing?: boolean;
+};
+
+const P = "/mentorship/proof/";
+const WHITE = "#ffffff";
+const PHONE = "#1c1c1e";
+const STRIPE_APP = "#141720";
+
+export const PROOF_WALL: ProofShot[] = [
+  { kind: "Payment", alt: "Stripe: US$2,500 payment succeeded", src: P + "stripe-2500-usd.webp", w: 1113, h: 440, bg: WHITE, landing: true },
+  { kind: "Quick win", alt: "Member message: two months into the mentorship, closed my first 2 clients and made almost $2k", src: P + "member-first-2-clients.webp", w: 1760, h: 283, bg: WHITE, landing: true },
+  { kind: "WhatsApp", alt: "WhatsApp: the SOPs are clear, well organised and super thorough", src: P + "whatsapp-sops.webp", w: 1278, h: 110, bg: "#0a0a0a" },
+  { kind: "Community", alt: "Raffaele: a month in the community, the improvements I've been getting lately are insane", src: P + "member-raffaele.webp", w: 1760, h: 428, bg: WHITE, landing: true },
+  { kind: "Payment", alt: "Stripe: US$1,250 payment succeeded, December", src: P + "stripe-1250-usd-dec.webp", w: 1113, h: 440, bg: WHITE },
+  { kind: "Payment", alt: "Bank: €2,237 Stripe payout to Droppable Studio", src: P + "payout-2237-eur.webp", w: 330, h: 502, bg: PHONE, landing: true },
+  { kind: "Payment", alt: "Stripe dashboard: €8.28k accepted volume", src: P + "stripe-volume.webp", w: 1196, h: 204, bg: WHITE, landing: true },
+  { kind: "Payment", alt: "Stripe app: client payments from $350 to $1,000, December", src: P + "stripe-mobile-december.webp", w: 330, h: 715, bg: STRIPE_APP },
+  { kind: "Member progress", alt: "Member feedback after a one-hour session: I now feel fully equipped to go all-in", src: P + "member-session-feedback.webp", w: 394, h: 440, bg: "#26292e", landing: true },
+  { kind: "WhatsApp", alt: "WhatsApp: let's see what the client says. I'm hungry, I'm gonna give it everything", src: P + "whatsapp-client-work.webp", w: 1336, h: 210, bg: "#0a0a0a", landing: true },
+  { kind: "Community", alt: "Alexa: it was nice to see the successes of other students, it gives hope", src: P + "member-alexa.webp", w: 1760, h: 192, bg: WHITE },
+  { kind: "Invoice", alt: "Bank: US$2,050 received from InVideo across two invoices", src: P + "invoice-invideo-total.webp", w: 330, h: 504, bg: PHONE, landing: true },
+  { kind: "Payment", alt: "Stripe: four €500 subscription payments", src: P + "stripe-subscriptions.webp", w: 1760, h: 314, bg: WHITE, landing: true },
+  { kind: "Payment", alt: "Stripe: €1,200 payment succeeded", src: P + "stripe-1200-eur.webp", w: 1113, h: 440, bg: WHITE },
+  { kind: "WhatsApp", alt: "WhatsApp: I'm genuinely happy to be building all of this with you", src: P + "whatsapp-building-together.webp", w: 1336, h: 220, bg: "#101010", landing: true },
+  { kind: "Payment", alt: "Bank: Whop payouts, €1,027 received in total", src: P + "payout-whop.webp", w: 330, h: 665, bg: PHONE },
+  { kind: "Payment", alt: "Stripe app: client payments from $250 to $700, January", src: P + "stripe-mobile-january.webp", w: 330, h: 530, bg: STRIPE_APP },
+  { kind: "Payment", alt: "Bank: €1,096 Stripe payout to Droppable Studio", src: P + "payout-1096-eur.webp", w: 330, h: 478, bg: PHONE, landing: true },
+  { kind: "Invoice", alt: "Bank: US$1,025 paid by InVideo, invoice INV-2026-002", src: P + "invoice-invideo-1025.webp", w: 330, h: 543, bg: PHONE },
+  { kind: "Payment", alt: "Stripe: US$1,250 payment succeeded, October", src: P + "stripe-1250-usd-oct.webp", w: 1113, h: 440, bg: WHITE },
+  { kind: "Payment", alt: "Stripe app: client payments of $412.50 and $1,500, March", src: P + "stripe-mobile-march.webp", w: 330, h: 513, bg: STRIPE_APP },
+  { kind: "Payment", alt: "Stripe app: client payments from $100 to $1,000, March", src: P + "stripe-mobile-march-2.webp", w: 330, h: 672, bg: STRIPE_APP },
+];
+
 export const FIT = {
   yes: [
     "You already make AI visuals or video people compliment, and almost nobody pays for",
@@ -80,7 +127,7 @@ export const STORY = {
   } as VideoSlot,
   title: "Fail leads to success.",
   paras: [
-    "I started working at 16, delivering pizzas for $7/hr. Broke, I understood the potential of online business. I opened several faceless TikTok and YouTube pages, gained over 80k followers and 40+ million views, and sold digital products. But I was making $1–2/mo, because I had no structure and no idea how to sell. Then my fitness coaching page failed. After that I jumped into UGC content creation, and that's where I became a master of content, virality and communication. But I knew it wasn't fulfilling for me, so I asked myself:",
+    "I started working at 16 and was soon making $2k a month, but I understood the bigger potential of online business. I opened several faceless TikTok and YouTube pages, gained over 80k followers and 40+ million views, and sold digital products. But I was making $1–2/mo, because I had no structure and no idea how to sell. Then my fitness coaching page failed. After that I jumped into UGC content creation, and that's where I became a master of content, virality and communication. But I knew it wasn't fulfilling for me, so I asked myself:",
     "I found the answer in AI content. I started posting AI work on a page with zero followers, just because I liked it. Five months later: 10k followers and my first small clients, but still a freelancer, with the same problem: no structure. Then I met Matteo, a master at teaching, implementing systems and selling AI services. Now I do the same work, but it sells at $2k to $7k a campaign. I went from being just an artist to being a real business owner.",
     "That gap, from artist to agency, is the one you're standing in. This closes it.",
   ],
@@ -95,8 +142,7 @@ export const COMMITMENT = {
     "Run the outreach and posting plan",
     "Submit your recorded sales calls for review",
   ],
-  promise: "Do that, and on day 90 we introduce you to a client for a paid project worth at least",
-  minimum: "$1,000",
+  promise: "Do that, and on day 90 we introduce you to a client for a paid project.",
   fine: "A service commitment, not an income promise. What you earn after the introduction depends on the work you deliver.",
 };
 
@@ -241,11 +287,58 @@ export const RESULTS: { tag: string; video: VideoSlot; body: string }[] = [
   // { tag: "When it went slower", video: { label: "Interview · a student who took longer" }, body: "[NAME, what happened, what they still got from it]" },
 ];
 
+/* "Check us yourself" (the refund block is dropped for now) */
 export const PROOF = [
-  { title: "Refund rate", body: "[Payment processor screenshot: disputes and refunds]" },
-  { title: "Brand clients", body: "[Client logos, with their sign-off]" },
+  { title: "New clients", body: "[Client logos, with their sign-off]" },
   { title: "Public reviews", body: "[Link to where students post unprompted]" },
 ] as const;
+
+/* the checklist at the top of /confirmed — four steps, each with "Mark done" */
+export const CONFIRM_STEPS = {
+  watch: {
+    title: "Watch this video",
+    body: "A short message from Lorenzo. 2 minutes.",
+  },
+  accept: {
+    title: "Confirm your call in your calendar",
+    body: "Open your inbox or Google Calendar and hit Yes on the invite to lock your slot.",
+    shot: { src: "/thank-you-confirmation/assets/accept-invite.png", w: 1920, h: 618, alt: "Calendar invite with the Yes button circled" },
+  },
+  save: {
+    title: "Save this number. We'll call you.",
+    body: "It may show as an unknown number. It's us. If you miss it, we'll text you.",
+  },
+  story: {
+    title: "Watch this before the call",
+    body: "How Futuria Visual went from 0 to €3.8k cash collected",
+    video: { label: "Student story · Futuria Visual", wistia: "lyy8394ice", poster: "/thumbnails/futuria-visual-story.jpg" } as VideoSlot,
+  },
+};
+
+/* who calls the lead: shown in step 3 of the /confirmed checklist */
+export const CALLER = {
+  name: "Matteo Favoccia",
+  role: "Partner & COO, Droppable Studio",
+  phone: "+353 83 898 1822",
+  saveAs: "Matteo Favoccia Droppable",
+  whatsapp: { src: "/mentorship/matteo-whatsapp.webp", w: 908, h: 628, alt: "Matteo Favoccia's WhatsApp profile, +353 83 898 1822" },
+};
+
+/* "Proof we're who we say we are": deals Lorenzo and Matteo closed themselves.
+   Small / average / big, with the full numbers. Set `shot.src` to the
+   screenshot (invoice, Stripe, bank) and `amount` to the real figure. */
+export const STUDIO_PROOF: { tag: string; amount: string; what: string; shot: VideoSlot; hi?: boolean }[] = [
+  { tag: "Small deal", amount: "[€X,XXX]", what: "[Single video · client type]", shot: { label: "Screenshot · small deal" } },
+  { tag: "Average deal", amount: "[€X,XXX]", what: "[Campaign · client type]", shot: { label: "Screenshot · average deal" }, hi: true },
+  { tag: "Big deal", amount: "[€XX,XXX]", what: "[Retainer · client type]", shot: { label: "Screenshot · big deal" } },
+];
+
+/* client case studies: ~3–5 min each, direct, like Ivano's Airbnb example:
+   why the client came, what they wanted, what they paid, what we delivered */
+export const CASE_STUDIES: { video: VideoSlot; title: string }[] = [1, 2, 3].map((n) => ({
+  video: { label: `Client case study ${n} · 3–5 min` },
+  title: `[How CLIENT ${n} got WHAT, for €X,XXX]`,
+}));
 
 export const HOW_IT_WORKS = [
   {
@@ -254,7 +347,7 @@ export const HOW_IT_WORKS = [
   },
   {
     k: "What we do",
-    v: "On day 90, introduce you to a brand for a paid project worth at least $1,000.",
+    v: "On day 90, introduce you to a brand for a paid project.",
   },
   {
     k: "Why we can",

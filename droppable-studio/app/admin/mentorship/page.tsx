@@ -194,8 +194,18 @@ export default async function MentorshipAuditPage({ searchParams }: { searchPara
                       </td>
                       <td>{a.booked ? <span className={`${s.pill} ${s.pillOn}`}>Booked</span> : "—"}</td>
                       <td>
-                        {a.source}
-                        <br />
+                        {a.lead_code ? <>Setter link <span className={s.muted}>/m/{a.lead_code}</span></> : a.source}
+                        {a.utm && Object.keys(a.utm).length > 0 && (
+                          <div>
+                            {(["source", "medium", "campaign", "content", "term"] as const).map((k) =>
+                              a.utm?.[k] ? (
+                                <div key={k}>
+                                  <span className={s.muted}>utm {k}:</span> {a.utm[k]}
+                                </div>
+                              ) : null,
+                            )}
+                          </div>
+                        )}
                         <span className={s.muted}>{[a.device, a.country].filter(Boolean).join(" · ")}</span>
                       </td>
                     </tr>

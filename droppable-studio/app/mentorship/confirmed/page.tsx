@@ -1,133 +1,179 @@
 import type { Metadata } from "next";
+import Marquee from "@/components/Marquee";
 import Reveals from "@/components/Reveals";
+import ConfirmChecklist, { CopyNumber } from "@/components/mentorship/ConfirmChecklist";
+import ProofWall from "@/components/mentorship/ProofWall";
 import { MtFoot, MtHead, MtHeader, MtVideo } from "@/components/mentorship/Parts";
 import {
-  BEFORE_CALL,
+  CALLER,
+  CASE_STUDIES,
+  CONFIRM_STEPS,
   CONFIRM_VIDEO,
   DISCLAIMER,
-  HOW_IT_WORKS,
-  PROOF,
-  RESULTS,
+  PROOF_WALL,
+  STUDIO_PROOF,
   TOPICS,
 } from "@/config/mentorship";
 
 export const metadata: Metadata = {
   title: "You're booked — Droppable Studio mentorship",
-  description: "Your call is confirmed. Watch this before we speak.",
+  description: "Your call is booked. Follow the steps to confirm it.",
   robots: { index: false, follow: false },
 };
 
 export default function MentorshipConfirmedPage() {
+  const { watch, accept, save, story } = CONFIRM_STEPS;
+
+  const steps = [
+    { title: watch.title, body: watch.body, media: <MtVideo slot={CONFIRM_VIDEO} /> },
+    {
+      title: accept.title,
+      body: accept.body,
+      media: (
+        <div className="mt-invite">
+          <img
+            src={accept.shot.src}
+            width={accept.shot.w}
+            height={accept.shot.h}
+            alt={accept.shot.alt}
+            loading="lazy"
+            decoding="async"
+          />
+          <span className="mt-invite-ring" aria-hidden="true" />
+        </div>
+      ),
+    },
+    {
+      title: save.title,
+      media: (
+        <div className="mt-caller">
+          <div className="mt-caller-shot">
+            <img
+              src={CALLER.whatsapp.src}
+              width={CALLER.whatsapp.w}
+              height={CALLER.whatsapp.h}
+              alt={CALLER.whatsapp.alt}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div className="mt-caller-info">
+            <span className="mt-tag">Who&apos;s calling you</span>
+            <p className="mt-caller-name">{CALLER.name}</p>
+            <p className="mt-caller-role">{CALLER.role}</p>
+            <CopyNumber phone={CALLER.phone} placeholder="[MATTEO'S NUMBER]" />
+            <p className="mt-caller-save">
+              Save him as <strong>{CALLER.saveAs}</strong>
+            </p>
+            <p className="mt-caller-note">{save.body}</p>
+          </div>
+        </div>
+      ),
+    },
+    { title: story.title, body: story.body, media: <MtVideo slot={story.video} /> },
+  ];
+
   return (
     <>
-      <MtHeader step="Your call is confirmed" />
+      <MtHeader step="Almost there" />
       <main className="mt mt-flow">
-        {/* 1 · the urgency video */}
+        {/* 1 · the confirmation checklist */}
         <section className="wrap mt-confirm-hero">
           <MtHead
             as="h1"
-            eyebrow="Your call is confirmed"
-            title="You're booked."
-            accent="Lorenzo is expecting you."
+            eyebrow="Almost there"
+            title="Your call is booked."
+            accent="Follow the steps below to confirm it."
             underline="own-line"
           >
             <p className="mt-lede">
-              Watch this video before anything else. It&apos;s 2 minutes and tells
-              you exactly what happens on the call and what to have ready.
+              Watch Lorenzo&apos;s short video, confirm the calendar invite, save
+              Matteo&apos;s number, and watch the story before you speak.
             </p>
           </MtHead>
-          <div className="mt-hero-media">
-            <MtVideo slot={CONFIRM_VIDEO} />
-          </div>
+          <ConfirmChecklist steps={steps} />
         </section>
 
-        {/* 2 · common questions */}
-        <section className="mt-section">
-          <div className="wrap">
-            <MtHead eyebrow="Common questions" title="Worth knowing" accent="before the call." underline />
-            <ul className="mt-grid3">
-              {TOPICS.map((t, i) => (
-                <li key={t.title} className={`mt-topic rv d${(i % 3) + 1}`}>
-                  <MtVideo slot={t.video} />
-                  <h3>{t.title}</h3>
-                  <p>{t.body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* 3 · student results */}
+        {/* 2 · proof we're who we say we are */}
         <section className="mt-section mt-dark dark">
           <div className="wrap">
-            <MtHead eyebrow="Student results" title="The full picture," accent="not the highlight reel." underline />
-            <ul className={`mt-grid3${RESULTS.length === 1 ? " is-single" : ""}`}>
-              {RESULTS.map((r, i) => (
-                <li key={r.tag} className={`mt-topic rv d${i + 1}`}>
-                  <span className="mt-tag">{r.tag}</span>
-                  <MtVideo slot={r.video} />
-                  <p>{r.body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* 4 · check us yourself */}
-        <section className="mt-section">
-          <div className="wrap">
-            <MtHead eyebrow="Don't take our word for it" title="Check us" accent="yourself." underline />
-            <ul className="mt-grid3">
-              {PROOF.map((p, i) => (
-                <li key={p.title} className={`mt-card mt-proof rv d${i + 1}`}>
-                  <h3>{p.title}</h3>
-                  <p>{p.body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* 5 · the commitment in plain terms */}
-        <section className="mt-section mt-tint">
-          <div className="wrap mt-narrow">
             <MtHead
-              eyebrow="The commitment, in plain terms"
-              title="How “we hand you a client”"
-              accent="actually works."
+              eyebrow="Our own studio"
+              title="Proof we sell"
+              accent="what we teach."
               underline
-            />
-            <dl className="mt-terms rv">
-              {HOW_IT_WORKS.map((r) => (
-                <div key={r.k}>
-                  <dt>{r.k}</dt>
-                  <dd>{r.v}</dd>
-                </div>
+            >
+              <p className="mt-lede">
+                Small, average and big deals Lorenzo and Matteo closed themselves,
+                with the full numbers.
+              </p>
+            </MtHead>
+            <ul className="mt-tiers">
+              {STUDIO_PROOF.map((t, i) => (
+                <li key={t.tag} className={`mt-tier rv d${i + 1}${t.hi ? " is-hi" : ""}`}>
+                  <span className="mt-pill">{t.tag}</span>
+                  <MtVideo slot={t.shot} photo />
+                  <p className="mt-tier-amount">{t.amount}</p>
+                  <p className="mt-tier-what">{t.what}</p>
+                </li>
               ))}
-            </dl>
+            </ul>
+          </div>
+          <div className="mt-logos mt-logos--tight">
+            <p className="mt-tag mt-center">New clients</p>
+            <Marquee />
+          </div>
+          <div className="wrap">
             <p className="mt-fine mt-center">
-              A service commitment, not an income promise. You&apos;ll see the full
-              terms before you pay anything.
+              Deals from the studio&apos;s own clients. Results vary and are not
+              typical or guaranteed.
             </p>
           </div>
         </section>
 
-        {/* 6 · before the call */}
+        {/* 3 · short answers */}
         <section className="mt-section">
           <div className="wrap">
-            <MtHead title="Three things to do" accent="before the call." underline />
-            <ol className="mt-days">
-              {BEFORE_CALL.map((s, i) => (
-                <li key={s.title} className={`mt-card rv d${i + 1}`}>
-                  <span className="mt-num">{String(i + 1).padStart(2, "0")}</span>
-                  <h3>{s.title}</h3>
-                  <p>{s.body}</p>
+            <MtHead eyebrow="Your questions" title="Short answers" accent="before we speak." underline />
+            <ul className="mt-grid3">
+              {TOPICS.map((t, i) => (
+                <li key={t.title} className={`mt-topic mt-topic--short rv d${(i % 3) + 1}`}>
+                  <MtVideo slot={t.video} />
+                  <h3>{t.title}</h3>
                 </li>
               ))}
-            </ol>
-            <p className="mt-note mt-center">
-              We&apos;ll remind you 24 hours, 2 hours and 10 minutes before.
-              Can&apos;t make it? Reschedule from the confirmation email.
+            </ul>
+          </div>
+        </section>
+
+        {/* 4 · client case studies */}
+        <section className="mt-section mt-tint">
+          <div className="wrap">
+            <MtHead eyebrow="From our clients" title="Hear it from the brands" accent="who paid us." underline />
+            <ul className="mt-grid3">
+              {CASE_STUDIES.map((c, i) => (
+                <li key={c.title} className={`mt-topic mt-topic--short rv d${i + 1}`}>
+                  <MtVideo slot={c.video} />
+                  <h3>{c.title}</h3>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-fine mt-center">
+              Real clients of the studio. Results vary and are not typical or guaranteed.
+            </p>
+          </div>
+        </section>
+
+        {/* 5 · member wins: the full gallery */}
+        <section className="mt-section mt-dark dark mt-final">
+          <div className="wrap">
+            <MtHead eyebrow="Member wins" title="Real messages" accent="from real members." underline />
+          </div>
+          <ProofWall shots={PROOF_WALL} rows={3} placeholders />
+          <div className="wrap">
+            <p className="mt-fine mt-center">
+              Screenshots from member chats, payments and invoices. Results vary,
+              are not typical or guaranteed, and depend on effort and market conditions.
             </p>
           </div>
         </section>

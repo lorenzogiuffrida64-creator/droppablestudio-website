@@ -104,12 +104,19 @@
     var c = (new URLSearchParams(location.search).get("l") || "").toLowerCase();
     return LEAD_RE.test(c) ? c : null;
   })();
+  // The visit's UTMs (ads) ride along the same way, so an application sent
+  // after a refresh or from a new tab still knows which ad it came from.
   var origReplace = history.replaceState;
   function keepLeadInUrl() {
-    if (!lead || !FUNNEL.test(location.pathname)) return;
+    if (!FUNNEL.test(location.pathname)) return;
     var u = new URL(location.href);
-    if (u.searchParams.get("l") === lead) return;
-    u.searchParams.set("l", lead);
+    var changed = false;
+    if (lead && u.searchParams.get("l") !== lead) { u.searchParams.set("l", lead); changed = true; }
+    UTM_KEYS.forEach(function (k) {
+      var v = attribution && attribution[k];
+      if (v && !u.searchParams.get(k)) { u.searchParams.set(k, v); changed = true; }
+    });
+    if (!changed) return;
     try { origReplace.call(history, history.state, "", u.pathname + u.search + u.hash); } catch (e) {}
   }
 

@@ -43,7 +43,8 @@ create index if not exists events_lead_idx on public.events (lead_code, ts) wher
 -- ---------------------------------------------------------------- applications
 alter table public.leads
   add column if not exists lead_code text,
-  add column if not exists internal  boolean not null default false; -- sent from a team device
+  add column if not exists internal  boolean not null default false, -- sent from a team device
+  add column if not exists utm_term  text;                            -- ads: keyword / ad set detail
 create index if not exists leads_lead_code_idx on public.leads (lead_code) where lead_code is not null;
 
 -- ---------------------------------------------------------------- per-lead report
@@ -102,6 +103,114 @@ select coalesce(jsonb_agg(jsonb_build_object(
 from links l
 left join per p on p.lead_code = l.code
 left join last_geo g on g.lead_code = l.code;
+$$;
+
+-- ---------------------------------------------------------------- applicants with their UTMs
+-- Same as 004, plus every UTM (source, medium, campaign, content, term) and
+-- the setter link code on each application; team test applications left out.
+create or replace function public.audit_mentorship(p_from timestamptz, p_to timestamptz)
+returns jsonb
+language sql
+stable
+set search_path = public
+as $$
+with
+ev as (
+  select *, coalesce(session_id, 'e' || id::text) as visit
+  from public.events
+  where ts >= p_from and ts < p_to and path like '/mentorship%'
+),
+pv as (select * from ev where name = 'page_view'),
+leave as (select * from ev where name = 'page_leave'),
+-- the first mentorship page of each visit, and where that visit came from
+entry as (
+  select distinct on (visit) visit, path, coalesce(utm_source, referrer_host, 'direct') as source,
+         concat_ws(' / ', utm_source, utm_medium, utm_campaign, utm_content) as campaign,
+         device, country
+  from pv order by visit, ts
+),
+apps as (
+  select * from public.leads
+  where inquiry_type = 'Mentorship' and created_at >= p_from and created_at < p_to and not internal
+),
+booked as (
+  select distinct props->>'fs' as fs from public.events
+  where name = 'calendar_booked' and props ? 'fs' and ts >= p_from and ts < p_to + interval '7 days'
+)
+select jsonb_build_object(
+
+  'totals', jsonb_build_object(
+    'visits', (select count(distinct visit) from pv),
+    'landing_visits', (select count(distinct visit) from pv where path = '/mentorship'),
+    'applications', (select count(*) from apps),
+    'calls_booked', (select count(distinct visit) from ev where name = 'calendar_booked'),
+    'avg_active_s', (select round(avg((props->>'active_ms')::numeric) / 1000, 0) from leave where path = '/mentorship'),
+    'video_viewers', (select count(distinct visit) from ev where name = 'video_play')
+  ),
+
+  'pages', coalesce((
+    select jsonb_agg(r order by r->>'path') from (
+      select jsonb_build_object(
+        'path', p.path,
+        'visits', count(distinct p.visit),
+        'avg_active_s', (select round(avg((l.props->>'active_ms')::numeric) / 1000, 0) from leave l where l.path = p.path),
+        'avg_scroll', (select round(avg((l.props->>'max_scroll')::numeric), 0) from leave l where l.path = p.path),
+        'reached_end', (select count(*) from leave l where l.path = p.path and (l.props->>'max_scroll')::int >= 90),
+        'leaves', (select count(*) from leave l where l.path = p.path),
+        'clicks', (select count(*) from ev c where c.path = p.path and c.name = 'click')
+      ) as r
+      from pv p group by p.path
+    ) x), '[]'::jsonb),
+
+  'by_day', coalesce((
+    select jsonb_agg(d order by d->>'day') from (
+      select jsonb_build_object(
+        'day', to_char(date_trunc('day', ts at time zone 'Europe/Rome'), 'YYYY-MM-DD'),
+        'visits', count(distinct visit) filter (where name = 'page_view'),
+        'applications', count(distinct props->>'fs') filter (where name = 'mt_form_submit'),
+        'booked', count(distinct visit) filter (where name = 'calendar_booked')
+      ) as d
+      from ev group by date_trunc('day', ts at time zone 'Europe/Rome')
+    ) x), '[]'::jsonb),
+
+  'sources', coalesce((
+    select jsonb_agg(jsonb_build_object('source', e.source, 'visits', e.n,
+             'applications', (select count(*) from apps a where coalesce(a.utm_source, a.referrer_host, 'direct') = e.source))
+           order by e.n desc)
+    from (select source, count(*) n from entry group by 1 order by 2 desc limit 20) e), '[]'::jsonb),
+
+  'campaigns', coalesce((
+    select jsonb_agg(jsonb_build_object('campaign', campaign, 'visits', n) order by n desc)
+    from (select campaign, count(*) n from entry where campaign <> '' group by 1 order by 2 desc limit 20) x), '[]'::jsonb),
+
+  'devices', coalesce((
+    select jsonb_agg(jsonb_build_object('device', k, 'visits', n) order by n desc)
+    from (select coalesce(device, 'unknown') k, count(*) n from entry group by 1) x), '[]'::jsonb),
+
+  'countries', coalesce((
+    select jsonb_agg(jsonb_build_object('country', k, 'visits', n) order by n desc)
+    from (select coalesce(country, '??') k, count(*) n from entry group by 1 order by 2 desc limit 12) x), '[]'::jsonb),
+
+  'clicks', coalesce((
+    select jsonb_agg(jsonb_build_object('label', label, 'path', path, 'n', n) order by n desc)
+    from (select props->>'label' label, path, count(*) n from ev where name = 'click' group by 1, 2 order by 3 desc limit 20) x), '[]'::jsonb),
+
+  'applicants', coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'created_at', a.created_at,
+      'name', concat_ws(' ', a.first_name, a.last_name),
+      'email', a.email, 'whatsapp', a.phone, 'portfolio', a.social,
+      'answers', a.answers - 'Inquiry type' - 'First Name' - 'Last Name' - 'Email' - 'Phone Number' - 'Instagram / social media',
+      'booked', exists (select 1 from booked b where b.fs = a.form_session),
+      'source', coalesce(a.utm_source, a.referrer_host, 'direct'),
+      'utm', jsonb_strip_nulls(jsonb_build_object(
+        'source', a.utm_source, 'medium', a.utm_medium, 'campaign', a.utm_campaign,
+        'content', a.utm_content, 'term', a.utm_term)),
+      'lead_code', a.lead_code,
+      'device', a.device, 'country', a.country
+    ) order by a.created_at desc)
+    from apps a), '[]'::jsonb)
+);
 $$;
 
 -- ---------------------------------------------------------------- access
