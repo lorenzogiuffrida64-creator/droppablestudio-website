@@ -81,6 +81,7 @@ const STRIPE_APP = "#141720";
 
 export const PROOF_WALL: ProofShot[] = [
   { kind: "Payment", alt: "Stripe: US$2,500 payment succeeded", src: P + "stripe-2500-usd.webp", w: 1113, h: 440, bg: WHITE, landing: true },
+  { kind: "Payment", alt: "Stripe dashboard: €10,836.81 payment volume", src: P + "stripe-payment-volume.webp", w: 770, h: 440, bg: WHITE, landing: true },
   { kind: "Quick win", alt: "Member message: two months into the mentorship, closed my first 2 clients and made almost $2k", src: P + "member-first-2-clients.webp", w: 1760, h: 283, bg: WHITE, landing: true },
   { kind: "WhatsApp", alt: "WhatsApp: the SOPs are clear, well organised and super thorough", src: P + "whatsapp-sops.webp", w: 1278, h: 110, bg: "#0a0a0a" },
   { kind: "Community", alt: "Raffaele: a month in the community, the improvements I've been getting lately are insane", src: P + "member-raffaele.webp", w: 1760, h: 428, bg: WHITE, landing: true },
@@ -318,7 +319,7 @@ export const CONFIRM_STEPS = {
 /* who calls the lead: shown in step 3 of the /confirmed checklist */
 export const CALLER = {
   name: "Matteo Favoccia",
-  role: "Partner & COO, Droppable Studio",
+  role: "Partner & setter Droppablestudio",
   phone: "+353 83 898 1822",
   saveAs: "Matteo Favoccia Droppable",
   whatsapp: { src: "/mentorship/matteo-whatsapp.webp", w: 908, h: 628, alt: "Matteo Favoccia's WhatsApp profile, +353 83 898 1822" },

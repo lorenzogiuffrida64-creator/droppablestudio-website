@@ -2396,13 +2396,13 @@ footer :focus-visible{outline-color:var(--sage)}
   .mt-days .mt-card::before{animation:none;opacity:var(--b-op);transform:none}
   .mt-days .mt-card:hover{translate:none}
 }
-.mt-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2vw,26px);padding:0;list-style:none}
+.mt-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2vw,26px);padding:0;list-style:none}
 .mt-grid3.is-single{grid-template-columns:minmax(0,720px);justify-content:center}
 .mt-grid3.is-single h3,.mt-grid3.is-single p{text-align:center;text-wrap:balance}
 .mt-grid3.is-single .mt-tag{align-self:center}
 .mt .mt-grid3.is-single .mt-topic p{font-weight:700;letter-spacing:-0.02em;line-height:1.2;font-size:clamp(19px,1.7vw,23px);color:var(--blu-ink)}
 .mt-dark .mt-grid3.is-single .mt-topic p{color:var(--sage-bright)}
-.mt-receipt,.mt-topic{list-style:none;display:flex;flex-direction:column;gap:14px}
+.mt-receipt,.mt-topic{list-style:none;display:flex;flex-direction:column;gap:14px;min-width:0}
 .mt-topic p{color:var(--muted);font-size:15px;line-height:1.5}
 .mt-topic h3{font-size:19px}
 .mt-proof{min-height:160px;justify-content:flex-end}
@@ -2519,7 +2519,7 @@ footer.mt-foot{padding:48px 0 36px;border-radius:0;margin-top:0}
 
 /* responsive */
 @media (max-width:900px){
-  .mt-days,.mt-grid3{grid-template-columns:1fr}
+  .mt-days,.mt-grid3{grid-template-columns:minmax(0,1fr)}
   .mt-grid3{gap:36px}
   .mt-fit,.mt-fork{grid-template-columns:1fr}
   .mt-story{grid-template-columns:1fr}
