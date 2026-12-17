@@ -22,6 +22,10 @@ export const metadata: Metadata = {
 };
 
 export default function MentorshipConfirmedPage() {
+  // sections still waiting on real content stay hidden until it's filled in
+  const hasMedia = (v: { src?: string; wistia?: string }) => Boolean(v.src || v.wistia);
+  const caseStudiesReady = CASE_STUDIES.some((c) => hasMedia(c.video) && !c.title.includes("["));
+  const tiersReady = STUDIO_PROOF.every((t) => hasMedia(t.shot) && !t.amount.includes("["));
   const { watch, accept, save, story } = CONFIRM_STEPS;
 
   const steps = [
@@ -103,11 +107,14 @@ export default function MentorshipConfirmedPage() {
               accent="what we teach."
               underline
             >
-              <p className="mt-lede">
-                Small, average and big deals Lorenzo and Matteo closed themselves,
-                with the full numbers.
-              </p>
+              {tiersReady && (
+                <p className="mt-lede">
+                  Small, average and big deals Lorenzo and Matteo closed themselves,
+                  with the full numbers.
+                </p>
+              )}
             </MtHead>
+            {tiersReady && (
             <ul className="mt-tiers">
               {STUDIO_PROOF.map((t, i) => (
                 <li key={t.tag} className={`mt-tier rv d${i + 1}${t.hi ? " is-hi" : ""}`}>
@@ -118,6 +125,7 @@ export default function MentorshipConfirmedPage() {
                 </li>
               ))}
             </ul>
+            )}
           </div>
           <div className="mt-logos mt-logos--tight">
             <p className="mt-tag mt-center">New clients</p>
@@ -146,7 +154,8 @@ export default function MentorshipConfirmedPage() {
           </div>
         </section>
 
-        {/* 4 · client case studies */}
+        {/* 4 · client case studies: hidden until a real video is in */}
+        {caseStudiesReady && (
         <section className="mt-section mt-tint">
           <div className="wrap">
             <MtHead eyebrow="From our clients" title="Hear it from the brands" accent="who paid us." underline />
@@ -163,6 +172,7 @@ export default function MentorshipConfirmedPage() {
             </p>
           </div>
         </section>
+        )}
 
         {/* 5 · member wins: the full gallery */}
         <section className="mt-section mt-dark dark mt-final">
