@@ -24,7 +24,7 @@ export const HERO = {
   headline: "Build your AI creative agency inside a working studio. On\u00a0day\u00a090,",
   accent: "we hand you a client.",
   sub: "Watch how Lorenzo and Matteo train you inside the studio, then put a paying client in your hands.",
-  video: { label: "Intro film · Lorenzo to camera", wistia: "5zpsj7oc1m", poster: "/thumbnails/intro-film.jpg" } as VideoSlot,
+  video: { label: "Mentorship offer", wistia: "lyy8394ice" } as VideoSlot,
   cta: "Apply now",
 };
 
