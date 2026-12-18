@@ -328,10 +328,10 @@ export const CALLER = {
 /* "Proof we're who we say we are": deals Lorenzo and Matteo closed themselves.
    Small / average / big, with the full numbers. Set `shot.src` to the
    screenshot (invoice, Stripe, bank) and `amount` to the real figure. */
-export const STUDIO_PROOF: { tag: string; amount: string; what: string; shot: VideoSlot; hi?: boolean }[] = [
-  { tag: "Small deal", amount: "[€X,XXX]", what: "[Single video · client type]", shot: { label: "Screenshot · small deal" } },
-  { tag: "Average deal", amount: "[€X,XXX]", what: "[Campaign · client type]", shot: { label: "Screenshot · average deal" }, hi: true },
-  { tag: "Big deal", amount: "[€XX,XXX]", what: "[Retainer · client type]", shot: { label: "Screenshot · big deal" } },
+export const STUDIO_PROOF: { tag: string; amount?: string; what: string; shot: VideoSlot; hi?: boolean }[] = [
+  { tag: "Small deal", what: "Marumori", shot: { label: "Client result · Marumori", wistia: "vi0z4w6s33" } },
+  { tag: "Average deal", what: "Fabrizio Romano", shot: { label: "Client result · Fabrizio Romano", wistia: "8r2vab9v78" }, hi: true },
+  { tag: "Big deal", what: "Onja", shot: { label: "Client result · Onja", wistia: "hbu4mri41w" } },
 ];
 
 /* client case studies: ~3–5 min each, direct, like Ivano's Airbnb example:

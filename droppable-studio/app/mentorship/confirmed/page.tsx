@@ -25,7 +25,7 @@ export default function MentorshipConfirmedPage() {
   // sections still waiting on real content stay hidden until it's filled in
   const hasMedia = (v: { src?: string; wistia?: string }) => Boolean(v.src || v.wistia);
   const caseStudiesReady = CASE_STUDIES.some((c) => hasMedia(c.video) && !c.title.includes("["));
-  const tiersReady = STUDIO_PROOF.every((t) => hasMedia(t.shot) && !t.amount.includes("["));
+  const tiersReady = STUDIO_PROOF.every((t) => hasMedia(t.shot));
   const { watch, accept, save, story } = CONFIRM_STEPS;
 
   const steps = [
@@ -109,8 +109,8 @@ export default function MentorshipConfirmedPage() {
             >
               {tiersReady && (
                 <p className="mt-lede">
-                  Small, average and big deals Lorenzo and Matteo closed themselves,
-                  with the full numbers.
+                  A small, an average and a big deal Lorenzo and Matteo closed
+                  themselves.
                 </p>
               )}
             </MtHead>
@@ -120,7 +120,7 @@ export default function MentorshipConfirmedPage() {
                 <li key={t.tag} className={`mt-tier rv d${i + 1}${t.hi ? " is-hi" : ""}`}>
                   <span className="mt-pill">{t.tag}</span>
                   <MtVideo slot={t.shot} photo />
-                  <p className="mt-tier-amount">{t.amount}</p>
+                  {t.amount && !t.amount.includes("[") && <p className="mt-tier-amount">{t.amount}</p>}
                   <p className="mt-tier-what">{t.what}</p>
                 </li>
               ))}
