@@ -329,9 +329,9 @@ export const CALLER = {
    Small / average / big, with the full numbers. Set `shot.src` to the
    screenshot (invoice, Stripe, bank) and `amount` to the real figure. */
 export const STUDIO_PROOF: { tag: string; amount?: string; what: string; shot: VideoSlot; hi?: boolean }[] = [
-  { tag: "Small deal", what: "Marumori", shot: { label: "Client result · Marumori", wistia: "vi0z4w6s33" } },
-  { tag: "Average deal", what: "Fabrizio Romano", shot: { label: "Client result · Fabrizio Romano", wistia: "8r2vab9v78" }, hi: true },
-  { tag: "Big deal", what: "Onja", shot: { label: "Client result · Onja", wistia: "hbu4mri41w" } },
+  { tag: "Small deal", amount: "$2,500", what: "Marumori", shot: { label: "Client result · Marumori", wistia: "vi0z4w6s33" } },
+  { tag: "Average deal", amount: "€4,200", what: "Fabrizio Romano", shot: { label: "Client result · Fabrizio Romano", wistia: "8r2vab9v78" }, hi: true },
+  { tag: "Big deal", amount: "$5,000/mo + 1% equity", what: "Onja", shot: { label: "Client result · Onja", wistia: "hbu4mri41w" } },
 ];
 
 /* client case studies: ~3–5 min each, direct, like Ivano's Airbnb example:

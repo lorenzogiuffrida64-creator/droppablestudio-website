@@ -109,8 +109,8 @@ export default function MentorshipConfirmedPage() {
             >
               {tiersReady && (
                 <p className="mt-lede">
-                  A small, an average and a big deal Lorenzo and Matteo closed
-                  themselves.
+                  Small, average and big deals Lorenzo and Matteo closed themselves,
+                  with the full numbers.
                 </p>
               )}
             </MtHead>
