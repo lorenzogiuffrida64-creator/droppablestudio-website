@@ -11,10 +11,10 @@ import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
    in step with the layout on every viewport and whenever sections are added;
    their `p` is only the fallback if the anchor is missing. */
 const KEYS: Key[] = [
-  { p: 0.0, x: 0.0, y: -0.05, s: 1.45 }, // centered behind the hero headline
-  { p: 0.07, x: 0.0, y: 0.35, s: 1.1 },
-  { p: 0.13, x: -1.85, y: 0.1, s: 0.62 }, // left at the manifesto
-  { p: 0.2, x: 0.0, y: -3.8, s: 0.45 }, // dives under the dark band
+  { p: 0.0, x: 0.0, y: -2.62, s: 0.82 }, // surfacing over the hero film's bottom edge
+  { p: 0.06, x: 0.5, y: -0.6, s: 0.95 },
+  { p: 0.12, at: ".manifesto", pos: "center", x: 2.0, y: 0.05, s: 0.72 }, // right of the manifesto
+  { p: 0.2, at: ".dark", pos: "start", off: -0.25, x: 1.2, y: -3.8, s: 0.45 }, // dives under the dark band
   // held under the band until its bottom edge enters the viewport
   { p: 0.45, at: ".dark", pos: "end", x: 0.0, y: -3.8, s: 0.45 },
   // resurfaces HUGE behind the CTA
@@ -25,6 +25,20 @@ const KEYS: Key[] = [
   { p: 0.84, at: "#faq", pos: "start", off: -0.35, x: 2.05, y: -3.8, s: 0.4 },
   { p: 1.0, x: 2.05, y: -3.8, s: 0.4 },
 ];
+
+/* phones: the same path with a smaller drop, kept clear of the hero controls
+   and low beside the manifesto copy */
+const KEYS_MOBILE: Key[] = KEYS.map((k, i) =>
+  i === 0
+    ? { ...k, y: -2.5, s: 0.42 }
+    : i === 1
+      ? { ...k, x: 1.2, y: -1.7, s: 0.5 }
+      : k.at === ".manifesto"
+        ? { ...k, pos: "end", x: 1.9, y: -1.5, s: 0.42 }
+        : k.at === "#contact"
+          ? { ...k, s: 1.05 }
+          : k,
+);
 
 /* inquiry route: the pawn is already formed and stays a calm companion to the
    right of the form column — prominent beside the heading, drifting up out of
@@ -207,6 +221,9 @@ export default function DropCanvas() {
     const hidden =
       pathname === "/school" ||
       pathname === "/apply" ||
+      pathname === "/work" ||
+      pathname === "/services" ||
+      pathname === "/studio" ||
       pathname === "/portfolio" || // the wheel carries the page; no WebGL on top
       pathname === "/privacy" ||
       pathname === "/terms" ||
@@ -358,9 +375,11 @@ export default function DropCanvas() {
       const keys =
         morphRef.current === "pawn" && W < 720
           ? KEYS_INQUIRY_MOBILE
-          : keysRef.current;
+          : keysRef.current === KEYS && W < 720
+            ? KEYS_MOBILE
+            : keysRef.current;
       const id =
-        (keys === KEYS ? "home" : keys === KEYS_INQUIRY ? "inq" : "inq-m") +
+        (keys === KEYS ? "home" : keys === KEYS_MOBILE ? "home-m" : keys === KEYS_INQUIRY ? "inq" : "inq-m") +
         ":" + max + ":" + window.innerHeight;
       if (id !== resolvedFor) {
         resolved = resolveKeys(keys, max);
@@ -445,7 +464,9 @@ export default function DropCanvas() {
       const keys0 =
         morphRef.current === "pawn" && W < 720
           ? KEYS_INQUIRY_MOBILE
-          : keysRef.current;
+          : keysRef.current === KEYS && W < 720
+            ? KEYS_MOBILE
+            : keysRef.current;
       const k0 = sampleKeys(0, keys0);
       drop.position.set(k0.x * xClamp, k0.y, 0);
       drop.scale.setScalar(k0.s);

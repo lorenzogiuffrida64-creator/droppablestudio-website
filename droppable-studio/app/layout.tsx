@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
+import "./film.css";
 import DropCanvas from "@/components/DropCanvas";
 import { TRACKING_ON } from "@/config/features";
 

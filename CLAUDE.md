@@ -35,9 +35,18 @@ A 3D liquid drop (Three.js r128, `MeshMatcapMaterial` with a procedurally genera
 blue/sage matcap, displaced icosahedron) that travels a choreographed path down the page
 as the user scrolls — beside the hero headline, left at the manifesto, dives under the
 dark band, resurfaces HUGE behind the inquiry CTA, then accompanies the Academy section.
-Waypoints live in the `KEYS` array in `DropCanvas.tsx`; keys after the hero are anchored to
+On the home page it starts over the bottom edge of the hero film. Waypoints live in the `KEYS` array in `DropCanvas.tsx`; keys after the hero are anchored to
 sections (`at` selector) and resolved to scroll progress at runtime. This is the brand's "stop-scroll"
 moment; do not remove or simplify it.
+
+## Film-first layout (home, /work, /services, /studio)
+Styles in `app/film.css`; structure studied from visionaistudio.it, brand kept.
+- `HeroFilm`: background montage in `public/hero/` (landscape + portrait cut) behind the drop canvas.
+- `WorkStrip`: film containers. Closed = clipped window, open = the whole reel, never cropped.
+  Animates `transform` + `clip-path` only. `FilmGrid` = /work, `ReelViewer` = full-screen player.
+- Titles in `config/films.ts` describe the film. Never show `brand` / `ctr` from `config/work.ts`:
+  several films are spec ads, not client work. A new reel also needs `public/posters/lg/<id>.webp`.
+- `Nav` = floating boxes, shared by these four pages.
 
 ## Page structure (order = the funnel, do not reorder)
 1. Nav (fixed, blurs on scroll) — logo + Work / Why AI / Academy + "Start a project"
