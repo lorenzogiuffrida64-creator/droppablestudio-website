@@ -30,18 +30,15 @@ Tone: premium, tasteful, confident, minimal — "classic artist" energy, never s
   `logo-sage.png` (for blu backgrounds). Currently base64-inlined in the HTML — extract to
   `/public` during migration.
 
-## Signature element (protect at all costs)
-A 3D liquid drop (Three.js r128, `MeshMatcapMaterial` with a procedurally generated
-blue/sage matcap, displaced icosahedron) that travels a choreographed path down the page
-as the user scrolls — beside the hero headline, left at the manifesto, dives under the
-dark band, resurfaces HUGE behind the inquiry CTA, then accompanies the Academy section.
-On the home page it starts over the bottom edge of the hero film. Waypoints live in the `KEYS` array in `DropCanvas.tsx`; keys after the hero are anchored to
-sections (`at` selector) and resolved to scroll progress at runtime. This is the brand's "stop-scroll"
-moment; do not remove or simplify it.
+## Signature element
+The full-screen hero film. The former 3D liquid drop / chess pawn (Three.js, `DropCanvas`) was
+removed from the whole site at Lorenzo's request (2026-12-29). Do not bring it back.
 
 ## Film-first layout (home, /work, /services, /studio)
 Styles in `app/film.css`; structure studied from visionaistudio.it, brand kept.
-- `HeroFilm`: background montage in `public/hero/` (landscape + portrait cut) behind the drop canvas.
+- `HeroFilm`: background montage in `public/hero/`, cut from the original masters: `hero-1440` (sharp
+  screens), `hero-1080`, `hero-phone` (vertical). The shade over it is neutral and light, never blue.
+- `HeroCta`: the hero's one button, at the bottom centre; blue fills it from the cursor on hover.
 - `WorkStrip`: film containers. Closed = clipped window, open = the whole reel, never cropped.
   Animates `transform` + `clip-path` only. `FilmGrid` = /work, `ReelViewer` = full-screen player.
 - Titles in `config/films.ts` describe the film. Never show `brand` / `ctr` from `config/work.ts`:
@@ -60,7 +57,7 @@ Styles in `app/film.css`; structure studied from visionaistudio.it, brand kept.
 6. Inquiry CTA — "Your brand, in the feed, *by next week.*" → external form
 7. 04 / The Academy — two cards: Discord (free, ghost button) + Skool (featured, solid button)
 8. FAQ — "Before you *ask.*": pre-objection handling for agency leads (native `<details>`,
-   content in `config/faq.ts`, FAQPage JSON-LD). The drop sinks away before it.
+   content in `config/faq.ts`, FAQPage JSON-LD).
 9. Footer (blu-deep) — serif-headed link columns, then a giant brand lockup (chess-king
    mark + static "Droppable" wordmark): on scroll-into-view the king drops in with a
    cartoon squash-and-stretch bounce (static under `prefers-reduced-motion`),
@@ -74,17 +71,14 @@ Styles in `app/film.css`; structure studied from visionaistudio.it, brand kept.
 
 ## Engineering rules
 - Accessibility floor: visible keyboard focus, `prefers-reduced-motion` fully respected
-  (static drop, no marquee/reveal animations), semantic HTML, alt text on real media.
-- Performance: drop geometry detail 4 on mobile / 5 on desktop, pixel ratio capped at 2,
-  IntersectionObserver for reveals. Keep Lighthouse ≥ 90 on mobile.
+  (no marquee/reveal animations), semantic HTML, alt text on real media.
+- Performance: IntersectionObserver for reveals. Keep Lighthouse ≥ 90 on mobile.
 - All scroll/hover animation uses transform + opacity only (no layout-thrashing properties).
 - Copy is part of the design: short, confident, specific. No filler marketing-speak.
 
 ## Migration target (when converting from static HTML)
 - Next.js (App Router) + React, components split as:
-  `Nav, Hero, Marquee, Manifesto, WorkGrid, WorkTile, WhyLedger, InquiryCta, Academy, Footer, DropCanvas`
-- `DropCanvas` is a client component (`"use client"`), Three.js via npm package,
-  rendered once at layout level (it's a fixed full-screen canvas shared by all sections).
+  `Nav, Hero, Marquee, Manifesto, WorkGrid, WorkTile, WhyLedger, InquiryCta, Academy, Footer`
 - Brand tokens → CSS variables in `globals.css` (copy the `:root` block verbatim).
 - Fonts via `next/font/google` (Inter + EB Garamond); keep the SF Pro system stack first.
 - Logo PNGs and future reels → `/public`.

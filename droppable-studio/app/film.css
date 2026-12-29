@@ -1,7 +1,7 @@
 /* ============================================================
    FILM-FIRST LAYOUT (home, /work, /services, /studio)
    Structure studied from visionaistudio.it: full-screen film, floating
-   menu boxes, rounded film containers. Colours, type and the drop stay ours.
+   menu boxes, rounded film containers. Colours and type stay ours.
    ============================================================ */
 :root{
   --side:clamp(16px,2.2vw,32px);      /* film sections run wider than --w */
@@ -32,7 +32,7 @@
 .dock-dots i{width:5px;height:5px;border-radius:50%;background:var(--blu-ink)}
 .dock.open .dock-dots{transform:rotate(45deg)}
 .dock-cta{background:var(--blu-ink);color:var(--sage-bright);padding:0 18px;transition:background .3s}
-.dock-cta:hover{background:var(--blu-deep)}
+.dock-cta:hover{background:var(--blu)}
 .dock-panel{
   position:absolute;top:52px;left:0;right:0;padding:22px;border-radius:18px;background:var(--sage-bright);
   display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
@@ -73,36 +73,62 @@
 .page-split p{font-size:16px;font-weight:500;max-width:42ch}
 
 /* ---------- hero ---------- */
-.hero--film{min-height:100svh;padding:110px 0 150px;color:var(--sage-bright);isolation:auto}
-/* behind the fixed drop canvas (z 0), in front of the page background */
+.hero--film{min-height:100svh;padding:110px 0 130px;color:var(--sage-bright);isolation:auto}
 .hero-media{
   position:absolute;inset:0;z-index:-1;overflow:hidden;
   border-radius:0 0 clamp(28px,3.2vw,46px) clamp(28px,3.2vw,46px);
   background:var(--blu-ink) url(/hero/hero.webp) center/cover no-repeat;
 }
 .hero-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* neutral shade, only as strong as the text needs: the films keep their colours */
 .hero-media::after{
   content:"";position:absolute;inset:0;
   background:
-    radial-gradient(75% 62% at 50% 50%,rgba(27,44,64,.5),rgba(27,44,64,.12) 100%),
-    linear-gradient(180deg,rgba(27,44,64,.42),rgba(27,44,64,.06) 32%,rgba(36,58,82,.34) 66%,rgba(53,80,112,.94));
+    radial-gradient(52% 40% at 50% 50%,rgba(12,15,19,.46),rgba(12,15,19,0) 100%),
+    linear-gradient(180deg,rgba(12,15,19,.22),rgba(12,15,19,.1) 26%,rgba(12,15,19,.1) 68%,rgba(12,15,19,.5));
 }
-.hero--film h1{color:var(--sage-bright);margin:22px auto 26px;min-height:1.98em}
-.hero--film h1 em{color:var(--sage-bright)}
-.hero--film .type-cursor{background:var(--sage-bright)}
-.hero--film .wrap > p{color:var(--sage-bright);text-wrap:balance}
-.hero--film .wrap > .eyebrow{font-size:11px;max-width:none;color:var(--sage-bright)}
-.hero--film .hero-cta{margin-top:34px}
-.hero--film .btn{background:var(--sage-bright);border-color:var(--sage-bright);color:var(--blu-ink)}
-.hero--film .btn:hover{background:var(--sage);border-color:var(--sage)}
+.hero--film h1{
+  color:var(--sage-bright);max-width:none;margin:0 auto 18px;min-height:2.02em;
+  font-size:clamp(34px,4.5vw,66px);line-height:1.01;text-shadow:0 1px 26px rgba(12,15,19,.4);
+}
+/* the typed word keeps its own line, so the headline never jumps */
+.hero--film h1 em{display:block;color:var(--sage-bright)}
+.hero--film .type-cursor{width:2px;background:var(--sage-bright)}
+.hero--film .wrap > p{
+  color:var(--sage-bright);font-size:clamp(14px,1.1vw,16px);line-height:1.5;max-width:44ch;
+  text-wrap:balance;text-shadow:0 1px 16px rgba(12,15,19,.6);
+}
 .hero--film :focus-visible{outline-color:var(--sage-bright)}
 .hero-ctrl{
   position:absolute;z-index:2;left:var(--side);right:var(--side);bottom:26px;
   display:flex;justify-content:space-between;align-items:center;
 }
 .hero-ctrl .link-arrow{min-height:44px}
-.hero-pause{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--glass);border:1px solid rgba(234,240,227,.3);color:inherit;cursor:pointer}
+.hero-pause{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(12,15,19,.34);border:1px solid rgba(234,240,227,.3);color:inherit;cursor:pointer}
 .hero-pause svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.hero-btn{
+  --x:50%;--y:50%;
+  position:absolute;z-index:3;left:50%;bottom:24px;translate:-50% 0;
+  display:inline-flex;align-items:center;gap:12px;height:48px;padding:0 22px;overflow:hidden;border-radius:999px;
+  background:var(--sage-bright);color:var(--blu-ink);cursor:pointer;white-space:nowrap;
+  font:700 14px/1 var(--font-primary);letter-spacing:-.01em;
+  transition:transform .45s var(--ease),color .3s;
+}
+.hero-btn::before{
+  content:"";position:absolute;left:var(--x);top:var(--y);width:440px;height:440px;margin:-220px 0 0 -220px;
+  border-radius:50%;background:var(--blu);transform:scale(0);transition:transform .6s var(--ease);
+}
+.hero-btn span,.hero-btn i{position:relative;font-style:normal}
+.hero-btn i{transition:transform .45s var(--ease)}
+.hero-btn:focus-visible{color:var(--sage-bright)}
+.hero-btn:focus-visible::before{transform:scale(1)}
+@media (hover:hover){
+  .hero-btn:hover{color:var(--sage-bright);transform:scale(1.07)}
+  .hero-btn:hover::before{transform:scale(1)}
+  .hero-btn:hover i{transform:translateX(6px)}
+}
+.hero-btn:active{transform:scale(.97)}
 @media (max-aspect-ratio:4/5){.hero-media{background-image:url(/hero/hero-p.webp)}}
 
 /* ---------- manifesto ---------- */
@@ -268,10 +294,7 @@
   .dock-row{padding:0}
   .dock-logo{margin-right:auto}
   .dock-cta{padding:0 15px}
-  .hero--film{padding:92px 0 132px}
-  .hero--film .wrap > .eyebrow{font-size:10px;letter-spacing:.14em;gap:10px;white-space:nowrap}
-  .hero--film .eyebrow::before,.hero--film .eyebrow::after{width:20px}
-  .hero--film h1{font-size:clamp(46px,14.4vw,66px)}
+  .hero--film{padding:92px 0 112px}
   .manifesto--big{padding:110px 0 180px}
   .film-index{display:none}
   .strip{margin-top:34px}
@@ -284,7 +307,8 @@
 @media (max-width:360px){.dock-logo span{display:none}}
 
 @media (prefers-reduced-motion:reduce){
-  .strip-card,.strip-cap,.film video,.dock-dots,.link-arrow::after{transition:none!important}
+  .strip-card,.strip-cap,.film video,.dock-dots,.link-arrow::after,.hero-btn,.hero-btn::before,.hero-btn i{transition:none!important}
+  .hero-btn:hover,.hero-btn:hover i{transform:none}
   .film:hover video{transform:none}
   .dock-panel{animation:none}
 }

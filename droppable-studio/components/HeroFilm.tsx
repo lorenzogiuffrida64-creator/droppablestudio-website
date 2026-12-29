@@ -18,9 +18,15 @@ export default function HeroFilm() {
   const load = () => {
     const v = ref.current;
     if (!v || v.src) return;
-    v.src = window.matchMedia("(max-aspect-ratio: 4/5)").matches
-      ? "/hero/hero-p.mp4"
-      : "/hero/hero.mp4";
+    if (window.matchMedia("(max-aspect-ratio: 4/5)").matches) {
+      v.src = "/hero/hero-phone.mp4";
+      return;
+    }
+    // sharp screens get the 1440p cut, unless the connection is slow
+    const { effectiveType = "4g" } =
+      (navigator as Navigator & { connection?: { effectiveType?: string } }).connection ?? {};
+    const sharp = window.innerWidth * window.devicePixelRatio > 2000 && effectiveType === "4g";
+    v.src = sharp ? "/hero/hero-1440.mp4" : "/hero/hero-1080.mp4";
   };
 
   useEffect(() => {

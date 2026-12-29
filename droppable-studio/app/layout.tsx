@@ -4,7 +4,6 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import "./film.css";
-import DropCanvas from "@/components/DropCanvas";
 import { TRACKING_ON } from "@/config/features";
 
 const inter = Inter({
@@ -52,7 +51,6 @@ export default function RootLayout({
       className={`${inter.variable} ${appleGaramond.variable} ${sfPro.variable}`}
     >
       <body>
-        <DropCanvas />
         <div className="grain" aria-hidden="true" />
         {children}
         {/* consent banner + first-party analytics (see public/ds.js) */}
