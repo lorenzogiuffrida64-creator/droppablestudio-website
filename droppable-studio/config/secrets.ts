@@ -9,8 +9,9 @@
  *   3. No problem, but something they haven't tried → the first of those.
  *   4. Everything solved → Secret 5, the last one.
  *
- * The PDFs are NOT in this (public) repo: they sit in a private Supabase
- * Storage bucket and leave only by email (app/api/secrets/route.ts).
+ * SECRETS is the one place for the numbers, names and PDF links. The welcome
+ * email, the Loops event and the result screen all read it. The PDFs are
+ * public files in public/secrets/; to change a guide, replace the file there.
  */
 export type SecretNo = 1 | 2 | 3 | 4 | 5;
 
@@ -26,12 +27,14 @@ export type SecretQuestion = {
   options: SecretOption[];
 };
 
-export const SECRETS: Record<SecretNo, { title: string; file: string }> = {
-  1: { title: "Brand Look", file: "secret-1.pdf" },
-  2: { title: "Consistent Characters", file: "secret-2.pdf" },
-  3: { title: "Consistent Products", file: "secret-3.pdf" },
-  4: { title: "No AI-Slop", file: "secret-4.pdf" },
-  5: { title: "The Story", file: "secret-5.pdf" },
+const PDF_BASE = "https://www.droppablestudio.com/secrets";
+
+export const SECRETS: Record<SecretNo, { title: string; url: string }> = {
+  1: { title: "Brand Look", url: `${PDF_BASE}/brand-look.pdf` },
+  2: { title: "Consistent Characters", url: `${PDF_BASE}/consistent-characters.pdf` },
+  3: { title: "Consistent Products", url: `${PDF_BASE}/consistent-products.pdf` },
+  4: { title: "No AI-Slop", url: `${PDF_BASE}/no-ai-slop.pdf` },
+  5: { title: "The Story", url: `${PDF_BASE}/the-story.pdf` },
 };
 
 export const SECRET_QUESTIONS: SecretQuestion[] = [

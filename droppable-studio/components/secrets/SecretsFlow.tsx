@@ -6,6 +6,7 @@ import { TRACKING_ON } from "@/config/features";
 import { LINKS } from "@/config/links";
 import {
   ORDER_NOTE,
+  SECRETS,
   SECRET_QUESTIONS,
   answersComplete,
   type SecretAnswers,
@@ -42,7 +43,9 @@ export default function SecretsFlow() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [match, setMatch] = useState<SecretMatch | null>(null);
+  const [sent, setSent] = useState(true);
   const formId = useRef("");
+  const busy = useRef(false); // set at once, before React re-renders the button
   const card = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
 
@@ -68,7 +71,7 @@ export default function SecretsFlow() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (sending) return;
+    if (busy.current) return;
     if (screen === "name") return name.trim() ? go("email") : setTried(true);
     if (screen === "email") return emailOk ? go("questions") : setTried(true);
     if (!complete) {
@@ -78,6 +81,7 @@ export default function SecretsFlow() {
       return;
     }
 
+    busy.current = true;
     setSending(true);
     setError("");
     formId.current ||= crypto.randomUUID();
@@ -100,6 +104,7 @@ export default function SecretsFlow() {
         throw new Error(data.error || "We couldn't send your guide. Please try again in a minute.");
       }
       setMatch(data.match);
+      setSent(data.sent !== false);
       track("secrets_sent", { secret: data.match.no });
       go("done");
     } catch (err) {
@@ -110,6 +115,7 @@ export default function SecretsFlow() {
           : "We couldn't reach the server. Check your connection and try again.",
       );
     } finally {
+      busy.current = false;
       setSending(false);
     }
   }
@@ -148,8 +154,17 @@ export default function SecretsFlow() {
               />
             </div>
             <p className={s.sent} role="status">
-              We&apos;ve sent the PDF to <strong>{email.trim()}</strong>. If you don&apos;t see it
-              in a few minutes, check your spam or promotions folder.
+              {sent ? (
+                <>
+                  We&apos;ve sent your Secret to <strong>{email.trim()}</strong>. If you don&apos;t
+                  see it in a few minutes, check your spam or promotions folder.
+                </>
+              ) : (
+                <>
+                  We couldn&apos;t email your Secret to <strong>{email.trim()}</strong> yet.{" "}
+                  <a href={SECRETS[match.no].url}>Open it here</a>.
+                </>
+              )}
             </p>
             <Link href={LINKS.inquiry} className={`btn ${s.submit}`}>
               Tell us about your brand <span className="arr" aria-hidden="true">→</span>
@@ -292,7 +307,8 @@ export default function SecretsFlow() {
 
             {screen !== "name" && (
               <p className={s.legal}>
-                We use your email to send you the guide, and keep your answers with it.
+                You&apos;ll get your Secret plus a short series of emails. You can unsubscribe at
+                any time.
                 {TRACKING_ON && (
                   <>
                     {" "}See our <Link href="/privacy-policy">Privacy Policy</Link>.

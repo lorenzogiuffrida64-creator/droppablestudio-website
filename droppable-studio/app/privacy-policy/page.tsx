@@ -63,8 +63,16 @@ export default function PrivacyPolicyPage() {
                 <b>Droppable Secrets</b> (/droppable-secrets): first name, email
                 and your answers about your content.
               </td>
-              <td>To pick the free guide that fits your answers and email it to you.</td>
-              <td>Steps taken at your request (art. 6(1)(b) GDPR).</td>
+              <td>
+                To pick the free guide that fits your answers and email it to
+                you, then send a short series of emails about AI content and
+                our services. Every email in the series has an unsubscribe link.
+              </td>
+              <td>
+                The guide: steps taken at your request (art. 6(1)(b) GDPR). The
+                series: our legitimate interest in telling you about our work
+                (art. 6(1)(f)). You can unsubscribe at any time.
+              </td>
             </tr>
             <tr>
               <td>
@@ -156,6 +164,7 @@ export default function PrivacyPolicyPage() {
         <li><b>Vercel</b> (website hosting): USA, EU Standard Contractual Clauses / EU-US Data Privacy Framework.</li>
         <li><b>Supabase</b> (database for inquiries and statistics): servers in the EU (Ireland).</li>
         <li><b>Resend</b> (delivers inquiry notifications to our inbox and the free guides you ask for): USA, Standard Contractual Clauses.</li>
+        <li><b>Loops</b> (sends the email series after Droppable Secrets): USA, Standard Contractual Clauses.</li>
         <li><b>Calendly</b> (call booking): USA, EU-US Data Privacy Framework.</li>
         <li><b>Wistia</b> (videos on the pre-call page): USA, Standard Contractual Clauses.</li>
         <li><b>PostHog</b> (session recordings, only with consent): EU Cloud, Germany.</li>
