@@ -155,7 +155,7 @@ function renderEmail(period: "week" | "month", r: Report & Extra, p: Report & Ex
     ${table(["Video", "Viewers", "Avg. watched", "Finished", "Stopped 0–25 · 25–50 · 50–75 · 75+"], (r.video_detail ?? []).map((v) => [`${esc(v.video)}<br><span style="color:#5F7187">${esc(v.path)}</span>`, String(v.viewers), `${v.avg_pct ?? 0}%`, String(v.finished), `${v.stopped_0_25} · ${v.stopped_25_50} · ${v.stopped_50_75} · ${v.stopped_75_100}`]))}
 
     ${h2("Each lead, what they did")}
-    ${table(["Who", "Form", "Time on form", "Videos"], (r.journeys ?? []).map((j) => [`${esc(j.name)}${j.company ? `<br><span style="color:#5F7187">${esc(j.company)}</span>` : ""}`, j.type === "Mentorship" ? "Mentorship" : "Agency", j.form_s != null ? `${j.form_s}s` : "—", Object.entries(j.videos).map(([v, n]) => `${esc(v)} ${n}%`).join("<br>") || "—"]))}
+    ${table(["Who", "Form", "Time on form", "Videos"], (r.journeys ?? []).map((j) => [`${esc(j.name)}${j.company ? `<br><span style="color:#5F7187">${esc(j.company)}</span>` : ""}`, j.type === "Mentorship" || j.type === "Droppable Secrets" ? j.type : "Agency", j.form_s != null ? `${j.form_s}s` : "—", Object.entries(j.videos).map(([v, n]) => `${esc(v)} ${n}%`).join("<br>") || "—"]))}
 
     ${h2("Pre-call page")}
     ${table(["Who", "Visits", "Main video", "Calendar"], r.precall.map((x) => [`${esc(x.name)}<br><span style="color:#5F7187">${esc(x.email)}</span>`, String(x.visits), `${x.main_video_pct}%`, x.added_to_calendar ? "Yes" : "—"]))}

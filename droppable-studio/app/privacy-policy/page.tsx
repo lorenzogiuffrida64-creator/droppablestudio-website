@@ -60,6 +60,14 @@ export default function PrivacyPolicyPage() {
             </tr>
             <tr>
               <td>
+                <b>Droppable Secrets</b> (/droppable-secrets): first name, email
+                and your answers about your content.
+              </td>
+              <td>To pick the free guide that fits your answers and email it to you.</td>
+              <td>Steps taken at your request (art. 6(1)(b) GDPR).</td>
+            </tr>
+            <tr>
+              <td>
                 <b>Mentorship application</b> (/mentorship/apply): name,
                 email, WhatsApp number, Instagram or portfolio and your
                 answers about where you are.
@@ -147,7 +155,7 @@ export default function PrivacyPolicyPage() {
       <ul>
         <li><b>Vercel</b> (website hosting): USA, EU Standard Contractual Clauses / EU-US Data Privacy Framework.</li>
         <li><b>Supabase</b> (database for inquiries and statistics): servers in the EU (Ireland).</li>
-        <li><b>Resend</b> (delivers inquiry notifications to our inbox): USA, Standard Contractual Clauses.</li>
+        <li><b>Resend</b> (delivers inquiry notifications to our inbox and the free guides you ask for): USA, Standard Contractual Clauses.</li>
         <li><b>Calendly</b> (call booking): USA, EU-US Data Privacy Framework.</li>
         <li><b>Wistia</b> (videos on the pre-call page): USA, Standard Contractual Clauses.</li>
         <li><b>PostHog</b> (session recordings, only with consent): EU Cloud, Germany.</li>
@@ -160,7 +168,7 @@ export default function PrivacyPolicyPage() {
 
       <h2>How long we keep it</h2>
       <ul>
-        <li>Inquiries you sent: 24 months from the inquiry, longer only if we start working together (then as long as the contract and tax law require).</li>
+        <li>Inquiries you sent and guides you asked for: 24 months, longer only if we start working together (then as long as the contract and tax law require).</li>
         <li>Unfinished inquiries: 6 months.</li>
         <li>Visit statistics and visitor ids: 14 months.</li>
         <li>Session recordings: 30 days, kept by PostHog.</li>

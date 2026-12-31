@@ -308,7 +308,7 @@ export function Journeys({ r }: { r: R }) {
                     {j.name || "—"}
                     {j.company && <span className={s.muted}> · {j.company}</span>}
                   </td>
-                  <td>{j.type === "Mentorship" ? "Mentorship" : "Agency"}</td>
+                  <td>{j.type === "Mentorship" || j.type === "Droppable Secrets" ? j.type : "Agency"}</td>
                   <td>{j.status}</td>
                   <td>{secs(j.active_s)}</td>
                   <td>{secs(j.form_s)}</td>

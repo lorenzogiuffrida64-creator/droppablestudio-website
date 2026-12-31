@@ -212,6 +212,7 @@ export default function DropCanvas() {
       pathname === "/terms" ||
       pathname.startsWith("/mentorship") ||
       pathname === "/vault" ||
+      pathname === "/droppable-secrets" ||
       inquiry;
     hiddenRef.current = hidden;
     const canvas = canvasRef.current;
