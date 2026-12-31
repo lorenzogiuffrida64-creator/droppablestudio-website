@@ -10,9 +10,8 @@ import { WORK, type WorkItem } from "@/config/work";
    send personally: noindex, and linked from nowhere on the site.
 
    It is a route of its own on purpose. The wheel keeps thirteen videos alive at
-   once, so it stays off the home page — no drop canvas here either (see the
-   hidden-routes list in DropCanvas), and nothing this page loads is shipped to
-   visitors who never open it. */
+   once, so it stays off the home page, and nothing this page loads is shipped
+   to visitors who never open it. */
 export const metadata: Metadata = {
   title: "Portfolio — Droppable Studio",
   description:

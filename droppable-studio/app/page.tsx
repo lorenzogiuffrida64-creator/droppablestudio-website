@@ -8,7 +8,9 @@ import WhyLedger from "@/components/WhyLedger";
 import InquiryCta from "@/components/InquiryCta";
 import Academy from "@/components/Academy";
 import Faq from "@/components/Faq";
+import { FilmRow } from "@/components/FilmGrid";
 import Footer from "@/components/Footer";
+import { FILMS } from "@/config/films";
 import Reveals from "@/components/Reveals";
 
 export default function Home() {
@@ -27,6 +29,10 @@ export default function Home() {
       </div>
 
       <InquiryCta />
+      {/* four 4:3 films, so the row stays level with nothing cropped */}
+      <section className="wide cta-films rv" aria-label="More films">
+        <FilmRow films={FILMS.filter((f) => f.aspect === 4 / 3).slice(0, 4)} />
+      </section>
       <Academy />
       <Faq />
       <Footer />
