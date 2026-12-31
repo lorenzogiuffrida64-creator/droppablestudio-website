@@ -1,0 +1,32 @@
+/* One lesson, one screen: the page is pinned to the viewport and the video
+   takes the largest 16:9 box that fits, so nothing ever scrolls. It sits above
+   the site's canvas and film grain. */
+.page{
+  --head:64px;
+  --gap:clamp(12px,3vw,40px);
+  position:fixed;inset:0;z-index:61;overflow:hidden;
+  display:flex;flex-direction:column;
+  background:var(--blu-ink);color:var(--sage);
+}
+.head{
+  flex:none;height:var(--head);padding:0 var(--gap);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.head img{height:28px;width:auto}
+.head h1{font-weight:700;font-size:15px;letter-spacing:-.02em;line-height:1}
+.stage{
+  flex:1;min-height:0;padding:0 var(--gap) var(--gap);
+  display:grid;place-items:center;
+}
+.video{
+  display:block;border:0;aspect-ratio:16/9;height:auto;
+  width:min(100%, calc((100vh - var(--head) - var(--gap)) * 16 / 9));
+  width:min(100%, calc((100dvh - var(--head) - var(--gap)) * 16 / 9));
+  background:#000;border-radius:14px;
+}
+/* phone held sideways: the video gets the whole screen */
+@media (max-height:480px){
+  .page{--head:0px;--gap:0px}
+  .head{position:absolute;width:1px;overflow:hidden;clip-path:inset(50%)}
+  .video{border-radius:0}
+}

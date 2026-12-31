@@ -71,11 +71,12 @@
 
   function analyticsOn() { return !!(consent && consent.analytics); }
 
-  // Pages sent privately to specific people (agency form, mentorship funnel):
+  // Pages sent privately to specific people (agency form, mentorship funnel,
+  // lesson videos):
   // no banner is shown there. Unless the visitor already chose, nothing is
   // stored on their device; the visit is measured with an in-memory id only
   // (gone when the tab closes), which also links it to the brief they send.
-  var QUIET = /^\/(inquiry|brief|mentorship)(\/|$)/;
+  var QUIET = /^\/(inquiry|brief|mentorship|droppablesecret)(\/|$)/;
   function quietPage() { return QUIET.test(location.pathname); }
 
   /* ---------------------------------------------------------------- ids */
