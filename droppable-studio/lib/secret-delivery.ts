@@ -37,7 +37,7 @@ Thanks for telling me about your content.
 From your answers, this is the first thing to fix:
 Secret ${no}: ${title}
 
-Open your Secret here:
+>> OPEN YOUR SECRET <<
 ${url}
 
 What's inside:
