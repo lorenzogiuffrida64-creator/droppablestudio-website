@@ -27,7 +27,8 @@ const TIMEOUT = 6000;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /* Plain text on purpose, like an email typed by hand: no html version.
-   One line per paragraph, so the reader's own app wraps it. */
+   One line per paragraph, so the reader's own app wraps it. No line may start
+   with ">": Gmail reads it as quoted text and hides the rest of the email. */
 function welcome(firstName: string, no: SecretNo) {
   const { title, url } = SECRETS[no];
   const text = `Hey ${firstName},
@@ -37,7 +38,7 @@ Thanks for telling me about your content.
 From your answers, this is the first thing to fix:
 Secret ${no}: ${title}
 
->> OPEN YOUR SECRET <<
+Open your Secret here:
 ${url}
 
 What's inside:
