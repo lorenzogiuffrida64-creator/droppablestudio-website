@@ -26,20 +26,18 @@ const TIMEOUT = 6000;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/* Plain text on purpose, like an email typed by hand: no html version.
-   One line per paragraph, so the reader's own app wraps it. No line may start
-   with ">": Gmail reads it as quoted text and hides the rest of the email. */
-function welcome(firstName: string, no: SecretNo) {
-  const { title, url } = SECRETS[no];
-  const text = `Hey ${firstName},
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+/* The same words for both versions; only the name and the two links differ. */
+const words = (firstName: string, no: SecretNo, openSecret: string, ps: string) => `Hey ${firstName},
 
 Thanks for telling me about your content.
 
 From your answers, this is the first thing to fix:
-Secret ${no}: ${title}
+Secret ${no}: ${SECRETS[no].title}
 
-Open your Secret here:
-${url}
+${openSecret}
 
 What's inside:
 BEFORE: what you should have already solved, so you know you're at the right stage
@@ -53,8 +51,29 @@ So open it, and use it on the very next thing you make.
 Enjoy,
 - Lorenzo
 
-P.S. If you'd rather have us make the content for you, tell us about your brand here: ${INQUIRY}`;
-  return { subject: "Your free AI Content Blueprint for Brands is here", text };
+P.S. If you'd rather have us make the content for you, ${ps}`;
+
+/* Looks like an email typed by hand: the html is only <p>, <br> and <a>, no
+   styling. The text version is the backup for apps that don't show html. No
+   line may start with ">": Gmail reads it as quoted text and hides the rest. */
+function welcome(firstName: string, no: SecretNo) {
+  const { title, url } = SECRETS[no];
+  const text = words(
+    firstName,
+    no,
+    `Open your Secret here:\n${url}`,
+    `tell us about your brand here: ${INQUIRY}`,
+  );
+  const html = words(
+    escapeHtml(firstName),
+    no,
+    `<a href="${url}">Open Secret ${no}: ${title}</a>`,
+    `<a href="${INQUIRY}">tell us about your brand here</a>.`,
+  )
+    .split("\n\n")
+    .map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`)
+    .join("\n");
+  return { subject: "Your free AI Content Blueprint for Brands is here", html, text };
 }
 
 async function post(
